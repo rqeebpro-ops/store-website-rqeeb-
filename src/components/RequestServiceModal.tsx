@@ -387,6 +387,11 @@ export const RequestServiceModal: React.FC<RequestServiceModalProps> = ({
                 onChange={(e) => setSelectedService(e.target.value)}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs sm:text-sm focus:outline-none focus:border-cyan-400 min-h-[44px]"
               >
+                {initialServiceTitle && !services.some((s) => s.title === initialServiceTitle) && (
+                  <option value={initialServiceTitle}>
+                    {initialServiceTitle}
+                  </option>
+                )}
                 {services.map((s) => (
                   <option key={s.id} value={s.title}>
                     [{s.categoryName}] {s.title}

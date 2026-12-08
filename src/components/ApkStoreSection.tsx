@@ -237,6 +237,11 @@ export const ApkStoreSection: React.FC<ApkStoreSectionProps> = ({
           onFocusSearch={handleFocusSearch}
           onSelectApk={(apk) => setSelectedApk(apk)}
           onOpenProgrammingStore={onOpenProgrammingStore}
+          onOrderService={(serviceTitle) =>
+            onOpenOrderModal
+              ? onOpenOrderModal(serviceTitle)
+              : scrollToElement('contact-section')
+          }
           onRequestCustomApp={() =>
             onOpenOrderModal
               ? onOpenOrderModal(isAr ? 'تطوير تطبيق أندرويد مخصص' : 'Custom Android App Development')

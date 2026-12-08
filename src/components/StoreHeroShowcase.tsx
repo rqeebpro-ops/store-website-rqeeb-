@@ -16,7 +16,12 @@ import {
   LayoutGrid,
   CheckCircle2,
   Flame,
-  Landmark
+  Landmark,
+  Globe,
+  Store,
+  Calculator,
+  Megaphone,
+  ShieldCheck
 } from 'lucide-react';
 import { ApkItem, Language } from '../types';
 import { STORE_PROMO_RACING_IMG } from '../data/storeProductsData';
@@ -31,6 +36,7 @@ interface StoreHeroShowcaseProps {
   onFocusSearch: () => void;
   onSelectApk: (apk: ApkItem) => void;
   onRequestCustomApp: () => void;
+  onOrderService?: (serviceTitle: string) => void;
   onOpenProgrammingStore?: () => void;
   phone: string;
 }
@@ -44,6 +50,7 @@ export const StoreHeroShowcase: React.FC<StoreHeroShowcaseProps> = ({
   onFocusSearch,
   onSelectApk,
   onRequestCustomApp,
+  onOrderService,
   onOpenProgrammingStore
 }) => {
   const isAr = lang === 'ar';
@@ -99,13 +106,13 @@ export const StoreHeroShowcase: React.FC<StoreHeroShowcaseProps> = ({
           </div>
         </div>
 
-        {/* 4 Category Feature Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {/* Category & Digital Solutions Feature Cards */}
+        <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
           {/* Card 1: Service Apps */}
           <button
             type="button"
             onClick={() => handleCategoryJump('tools')}
-            className="group bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col items-center justify-between gap-3"
+            className="w-[calc(50%-6px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] group bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col items-center justify-between gap-3"
           >
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-50 text-[#2563EB] flex items-center justify-center group-hover:scale-105 transition">
               <Settings className="w-7 h-7" />
@@ -127,7 +134,7 @@ export const StoreHeroShowcase: React.FC<StoreHeroShowcaseProps> = ({
           <button
             type="button"
             onClick={() => handleCategoryJump('games')}
-            className="group bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col items-center justify-between gap-3"
+            className="w-[calc(50%-6px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] group bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col items-center justify-between gap-3"
           >
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-105 transition">
               <Gamepad2 className="w-7 h-7" />
@@ -149,7 +156,7 @@ export const StoreHeroShowcase: React.FC<StoreHeroShowcaseProps> = ({
           <button
             type="button"
             onClick={() => handleCategoryJump('apps')}
-            className="group bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col items-center justify-between gap-3"
+            className="w-[calc(50%-6px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] group bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col items-center justify-between gap-3"
           >
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-105 transition">
               <GraduationCap className="w-7 h-7" />
@@ -171,7 +178,7 @@ export const StoreHeroShowcase: React.FC<StoreHeroShowcaseProps> = ({
           <button
             type="button"
             onClick={() => handleCategoryJump('all')}
-            className="group bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col items-center justify-between gap-3"
+            className="w-[calc(50%-6px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] group bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col items-center justify-between gap-3"
           >
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-50 text-[#22C55E] flex items-center justify-center group-hover:scale-105 transition">
               <Smartphone className="w-7 h-7" />
@@ -182,6 +189,136 @@ export const StoreHeroShowcase: React.FC<StoreHeroShowcaseProps> = ({
               </div>
               <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-600">
                 <span>{isAr ? 'تطبيقات مميزة ومفيدة' : 'Featured & verified'}</span>
+                <span className="w-5 h-5 rounded-full bg-blue-600 text-white inline-flex items-center justify-center shrink-0">
+                  <ArrowIcon className="w-3 h-3" />
+                </span>
+              </div>
+            </div>
+          </button>
+
+          {/* Card 5: Websites */}
+          <button
+            type="button"
+            onClick={() =>
+              onOrderService
+                ? onOrderService(isAr ? 'مواقع ويب - تصميم وبرمجة احترافية' : 'Custom Websites Development')
+                : onOpenProgrammingStore?.()
+            }
+            className="w-[calc(50%-6px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] group bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col items-center justify-between gap-3"
+          >
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center group-hover:scale-105 transition">
+              <Globe className="w-7 h-7" />
+            </div>
+            <div className="space-y-1">
+              <div className="text-sm sm:text-base font-black text-[#0F172A]">
+                {isAr ? 'مواقع ويب' : 'Websites'}
+              </div>
+              <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-600">
+                <span>{isAr ? 'تصميم وبرمجة احترافية' : 'Custom web design & dev'}</span>
+                <span className="w-5 h-5 rounded-full bg-blue-600 text-white inline-flex items-center justify-center shrink-0">
+                  <ArrowIcon className="w-3 h-3" />
+                </span>
+              </div>
+            </div>
+          </button>
+
+          {/* Card 6: Online Stores */}
+          <button
+            type="button"
+            onClick={() =>
+              onOrderService
+                ? onOrderService(isAr ? 'متاجر إلكترونية متكاملة' : 'E-Commerce Online Store')
+                : onOpenProgrammingStore?.()
+            }
+            className="w-[calc(50%-6px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] group bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col items-center justify-between gap-3"
+          >
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center group-hover:scale-105 transition">
+              <Store className="w-7 h-7" />
+            </div>
+            <div className="space-y-1">
+              <div className="text-sm sm:text-base font-black text-[#0F172A]">
+                {isAr ? 'متاجر إلكترونية' : 'Online Stores'}
+              </div>
+              <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-600">
+                <span>{isAr ? 'بيع وإدارة وبوابات دفع' : 'Storefront & payments'}</span>
+                <span className="w-5 h-5 rounded-full bg-blue-600 text-white inline-flex items-center justify-center shrink-0">
+                  <ArrowIcon className="w-3 h-3" />
+                </span>
+              </div>
+            </div>
+          </button>
+
+          {/* Card 7: Admin & Accounting Systems */}
+          <button
+            type="button"
+            onClick={() =>
+              onOrderService
+                ? onOrderService(isAr ? 'أنظمة إدارية ومحاسبية متكاملة' : 'ERP & Accounting Systems')
+                : onOpenProgrammingStore?.()
+            }
+            className="w-[calc(50%-6px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] group bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col items-center justify-between gap-3"
+          >
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-105 transition">
+              <Calculator className="w-7 h-7" />
+            </div>
+            <div className="space-y-1">
+              <div className="text-sm sm:text-base font-black text-[#0F172A]">
+                {isAr ? 'أنظمة إدارية ومحاسبية' : 'Admin & Accounting'}
+              </div>
+              <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-600">
+                <span>{isAr ? 'فواتير ومخازن وحسابات' : 'Invoicing & inventory'}</span>
+                <span className="w-5 h-5 rounded-full bg-blue-600 text-white inline-flex items-center justify-center shrink-0">
+                  <ArrowIcon className="w-3 h-3" />
+                </span>
+              </div>
+            </div>
+          </button>
+
+          {/* Card 8: Digital Marketing */}
+          <button
+            type="button"
+            onClick={() =>
+              onOrderService
+                ? onOrderService(isAr ? 'تسويق رقمي وحملات إعلانية ممولة' : 'Digital Marketing & Ad Campaigns')
+                : onOpenProgrammingStore?.()
+            }
+            className="w-[calc(50%-6px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] group bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col items-center justify-between gap-3"
+          >
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:scale-105 transition">
+              <Megaphone className="w-7 h-7" />
+            </div>
+            <div className="space-y-1">
+              <div className="text-sm sm:text-base font-black text-[#0F172A]">
+                {isAr ? 'تسويق رقمي' : 'Digital Marketing'}
+              </div>
+              <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-600">
+                <span>{isAr ? 'حملات ممولة وزيادة المبيعات' : 'Targeted ads & growth'}</span>
+                <span className="w-5 h-5 rounded-full bg-blue-600 text-white inline-flex items-center justify-center shrink-0">
+                  <ArrowIcon className="w-3 h-3" />
+                </span>
+              </div>
+            </div>
+          </button>
+
+          {/* Card 9: Cybersecurity Services */}
+          <button
+            type="button"
+            onClick={() =>
+              onOrderService
+                ? onOrderService(isAr ? 'خدمات أمن سيبراني وحماية الأنظمة' : 'Cybersecurity & Protection Services')
+                : onOpenProgrammingStore?.()
+            }
+            className="w-full sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] group bg-white rounded-2xl border border-blue-100 p-4 sm:p-5 text-center shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col items-center justify-between gap-3"
+          >
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:scale-105 transition">
+              <ShieldCheck className="w-7 h-7" />
+            </div>
+            <div className="space-y-1">
+              <div className="text-sm sm:text-base font-black text-[#0F172A]">
+                {isAr ? 'خدمات أمن سيبراني' : 'Cybersecurity'}
+              </div>
+              <div className="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-600">
+                <span>{isAr ? 'فحص ثغرات وحماية متقدمة' : 'Security audits & defense'}</span>
                 <span className="w-5 h-5 rounded-full bg-blue-600 text-white inline-flex items-center justify-center shrink-0">
                   <ArrowIcon className="w-3 h-3" />
                 </span>
