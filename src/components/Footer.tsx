@@ -55,9 +55,9 @@ export const Footer: React.FC<FooterProps> = ({
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 via-amber-200 to-amber-500 shadow-md shadow-amber-500/20 shrink-0">
                 <img 
-                  src="/assets/aistudio/Rqeeb_unified_icons_gold_b927d66b.png" 
+                  src="/assets/aistudio/1796761209584_4d954da4.jpg" 
                   alt={appName && isAr ? appName : t.brandName}
-                  className="w-full h-full object-cover rounded-full bg-[#0A2351]"
+                  className="w-full h-full object-cover rounded-full bg-white"
                   loading="lazy"
                 />
               </div>
@@ -279,8 +279,8 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-blue-200/70">
           <div>
             {isAr 
-              ? `جميع الحقوق محفوظة © ${new Date().getFullYear()} - رَقِـيـب للبرمجة والتسويق.`
-              : `All Rights Reserved © ${new Date().getFullYear()} - Raqeeb for Programming & Marketing.`
+              ? `جميع الحقوق محفوظة © ${new Date().getFullYear()} - متجر رقيب برو.`
+              : `All Rights Reserved © ${new Date().getFullYear()} - Rqeeb Pro Store.`
             }
           </div>
           <div className="flex items-center gap-4">

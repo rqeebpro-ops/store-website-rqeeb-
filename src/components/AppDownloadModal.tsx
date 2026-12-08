@@ -105,9 +105,9 @@ export const AppDownloadModal: React.FC<AppDownloadModalProps> = ({
         <div className="flex items-start gap-3.5 pr-8">
           <div className="w-12 h-12 rounded-full overflow-hidden bg-gradient-to-tr from-amber-400 via-amber-200 to-amber-500 shadow-md p-0.5 shrink-0 flex items-center justify-center">
             <img 
-              src="/assets/aistudio/Rqeeb_unified_icons_gold_b927d66b.png" 
-              alt="تطبيق رقيب" 
-              className="w-full h-full object-cover rounded-full bg-[#0A2351]"
+              src="/assets/aistudio/1796761209584_4d954da4.jpg" 
+              alt="متجر رقيب برو" 
+              className="w-full h-full object-cover rounded-full bg-white"
             />
           </div>
           <div className="space-y-1">

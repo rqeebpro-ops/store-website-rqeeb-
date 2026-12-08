@@ -26,13 +26,15 @@ interface AdminLoginModalProps {
   onClose: () => void;
   onLoginSuccess: () => void;
   lang?: Language;
+  standalone?: boolean;
 }
 
 export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
   isOpen,
   onClose,
   onLoginSuccess,
-  lang = 'ar'
+  lang = 'ar',
+  standalone = false
 }) => {
   const isAr = lang === 'ar';
   
@@ -111,14 +113,16 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
         {/* Top glowing bar */}
         <div className="h-1.5 w-full bg-gradient-to-r from-cyan-500 via-indigo-500 to-emerald-400" />
 
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 left-4 p-2 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer z-10"
-          aria-label="Close"
-        >
-          <X className="w-5 h-5" />
-        </button>
+        {/* Close Button (hidden when running standalone on admin3253.rqeebpro.store) */}
+        {!standalone && (
+          <button
+            onClick={onClose}
+            className="absolute top-4 left-4 p-2 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer z-10"
+            aria-label="Close"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
 
         <div className="p-6 sm:p-7 space-y-6">
           
@@ -126,22 +130,33 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
           <div className="text-center space-y-2">
             <div className="inline-flex p-0.5 rounded-full bg-gradient-to-tr from-amber-400 via-amber-200 to-amber-500 shadow-xl w-16 h-16 mx-auto items-center justify-center overflow-hidden">
               <img 
-                src="/assets/aistudio/Rqeeb_unified_icons_gold_b927d66b.png" 
-                alt="لوجو رقيب" 
-                className="w-full h-full object-cover rounded-full bg-[#0A2351]"
+                src="/assets/aistudio/1796761209584_4d954da4.jpg" 
+                alt="لوجو متجر رقيب برو" 
+                className="w-full h-full object-cover rounded-full bg-white"
               />
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center justify-center gap-2">
-              <span>{isAr ? 'لوحة تحكم رقيب' : 'Raqeeb Admin Panel'}</span>
+              <span>{isAr ? 'لوحة تحكم متجر رقيب برو' : 'Rqeeb Pro Store Admin'}</span>
               <span className="text-[10px] uppercase font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 px-2 py-0.5 rounded-full">
                 {isAr ? 'المالك والمشرف' : 'Owner'}
               </span>
             </h2>
             <p className="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
               {isAr 
-                ? 'تم فتح نافذة تسجيل الدخول السري عبر النقر 10 مرات على الشعار. اختر طريقة تسجيل الدخول للمتابعة:' 
-                : 'Secret login activated via 10 clicks on logo. Choose your preferred login method:'}
+                ? 'بوابة الإدارة المستقلة (admin3253.rqeebpro.store). اختر طريقة تسجيل الدخول للمتابعة:' 
+                : 'Standalone Owner Portal (admin3253.rqeebpro.store). Choose your login method:'}
             </p>
+            {standalone && (
+              <div>
+                <a
+                  href="https://rqeebpro.store"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-bold text-cyan-400 hover:text-cyan-300 underline underline-offset-4"
+                >
+                  <ArrowRight className="w-3 h-3" />
+                  <span>{isAr ? 'الانتقال إلى واجهة المتجر العام (rqeebpro.store)' : 'Go to Public Store (rqeebpro.store)'}</span>
+                </a>
+              </div>
+            )}
           </div>
 
           {/* Success Notification */}

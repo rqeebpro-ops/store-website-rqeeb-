@@ -239,20 +239,41 @@ export const INITIAL_APKS: ApkItem[] = [
     packageType: 'apk'
   },
   {
+    id: 'racing-game-pro',
+    title: 'Racing Game Pro',
+    category: 'games',
+    categoryName: 'ألعاب',
+    version: 'v2.4',
+    size: '142 MB',
+    downloadUrl: 'https://www.mediafire.com/file/5spwhlkd9e2yxy9/raqeeb-v2.2.apk/file',
+    icon: 'svg:racing',
+    description: 'لعبة سباق سيارات خارقة برسومات واقعية ومسارات ليلية مذهلة وتعديل كامل للسيارات في وضع الأوفلاين والأونلاين.',
+    features: [
+      'أكثر من 40 سيارة رياضية قابلة للتعديل والتطوير الكامل',
+      'تدعم اللعب بدون إنترنت (Offline) واللعب الجماعي',
+      'رسوميات 60 إطاراً في الثانية وتحكم انسيابي متكامل'
+    ],
+    downloadsCount: 420000,
+    rating: 4.9,
+    isFeatured: true,
+    dateAdded: '2026-10-10',
+    packageType: 'apk'
+  },
+  {
     id: 'cyber-shield-defender-game',
-    title: 'لعبة درع الأمن السيبراني (Cyber Shield Defender)',
+    title: 'لعبة درع الأمن السيبراني (Cyber Shield)',
     category: 'games',
     categoryName: 'ألعاب الذكاء والأمان',
     version: 'v1.2',
     size: '42.1 MB',
     downloadUrl: 'https://www.mediafire.com/file/5spwhlkd9e2yxy9/raqeeb-v2.2.apk/file',
-    icon: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=300&q=80',
+    icon: 'svg:gamepad',
     description: 'لعبة أندرويد ممتعة وتثقيفية تتحدى فيها فيروسات القرصنة وتدافع عن قواعد البيانات وخوادم الشبكة بذكاء وتكتيك وسرعة.',
     features: [
       'أكثر من 30 مرحلة لحماية الخوادم والبيانات',
       'ترقيات دفاعية وبرمجية للأجهزة',
       'تعمل بدون إنترنت (Offline Game)',
-      'رسوميات وتأثيرات سايبربانك مشوقة'
+      'رسوميات وتأثيرات مشوقة'
     ],
     downloadsCount: 6430,
     rating: 4.7,
@@ -264,11 +285,11 @@ export const INITIAL_APKS: ApkItem[] = [
     id: 'raqeeb-unlocker-tool',
     title: 'أداة رقيب لفحص وتخطي الحسابات (Raqeeb Unlocker)',
     category: 'tools',
-    categoryName: 'أدوات الصيانة والبرمجة',
+    categoryName: 'خدمي',
     version: 'v1.4',
     size: '28.5 MB',
     downloadUrl: 'https://www.mediafire.com/file/5spwhlkd9e2yxy9/raqeeb-v2.2.apk/file',
-    icon: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?w=300&q=80',
+    icon: 'svg:shield',
     description: 'أداة مساعدة للفحص السريع لمنافذ USB ووضع Fastboot/EDL لتجهيز الهاتف لعمليات فك الشفرات واسترداد الأجهزة.',
     features: [
       'فحص وضع تصحيح الأخطاء USB Debugging',
@@ -285,11 +306,11 @@ export const INITIAL_APKS: ApkItem[] = [
     id: 'deep-data-scanner-app',
     title: 'مستكشف الملفات المفقودة (Deep Data Scanner)',
     category: 'security',
-    categoryName: 'أدوات فحص البيانات',
+    categoryName: 'خدمي',
     version: 'v3.0',
     size: '19.3 MB',
     downloadUrl: 'https://www.mediafire.com/file/5spwhlkd9e2yxy9/raqeeb-v2.2.apk/file',
-    icon: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=300&q=80',
+    icon: 'svg:scanner',
     description: 'تطبيق فحص سريع للهواتف لقراءة القطاعات التالفة والتعرف على صور الكاش المصغرة قبل البدء بعملية الاسترداد الجنائي.',
     features: [
       'فحص سريع لذاكرة التخزين الداخلية والخارجية',
@@ -333,8 +354,8 @@ export const DEFAULT_SETTINGS: AdminSettings = {
   apkDownloadUrl: APK_DOWNLOAD_URL,
   ownerPhone: '785502919',
   validPins: [MASTER_OWNER_PIN, BACKUP_OWNER_PIN],
-  appName: 'رقيب للبرمجة والتسويق',
-  appSlogan: 'خدمات فك الشفرات، استرداد البيانات والحسابات والتسويق الرقمي المعتمد',
+  appName: 'متجر رقيب برو',
+  appSlogan: 'متجر التطبيقات والمنتجات وخدمات البرمجة واسترجاع البيانات والتسويق',
   whatsappGreeting: 'السلام عليكم مركز رقيب، أود الاستفسار وطلب إحدى خدمات البرمجة أو التسويق',
   heroBadgeText: 'المركز البرمجي والتقني الأول في اليمن',
   statsSuccessRate: '100%',
@@ -564,24 +585,43 @@ export const getStoredApks = (): ApkItem[] => {
       'shaujin-travel-agency'
     ];
 
-    // Check if the current cached list already begins with these 4 IDs in order
-    const isFirstFourMatching = priorityIds.every((id, idx) => parsed[idx]?.id === id);
+    // Sanitize any stale external image URLs in cached APKs
+    let didMutate = false;
+    const sanitizedParsed: ApkItem[] = parsed.map((item: ApkItem) => {
+      if (item.icon && item.icon.includes('unsplash.com')) {
+        const seedMatch = INITIAL_APKS.find(s => s.id === item.id);
+        didMutate = true;
+        return { ...item, icon: seedMatch ? seedMatch.icon : 'svg:gamepad' };
+      }
+      return item;
+    });
 
-    if (!isFirstFourMatching) {
-      // Re-order and merge: place the 4 required apps at the top with their seed assets and links
+    // Ensure Racing Game Pro is included if missing
+    if (!sanitizedParsed.some(a => a.id === 'racing-game-pro')) {
+      const racingSeed = INITIAL_APKS.find(a => a.id === 'racing-game-pro');
+      if (racingSeed) {
+        sanitizedParsed.push(racingSeed);
+        didMutate = true;
+      }
+    }
+
+    // Check if the current cached list already begins with these 4 IDs in order
+    const isFirstFourMatching = priorityIds.every((id, idx) => sanitizedParsed[idx]?.id === id);
+
+    if (!isFirstFourMatching || didMutate) {
       const topApps = priorityIds.map(id => {
         const seed = INITIAL_APKS.find(a => a.id === id);
-        const existing = parsed.find((a: ApkItem) => a.id === id);
+        const existing = sanitizedParsed.find((a: ApkItem) => a.id === id);
         return existing ? { ...seed, ...existing, icon: seed?.icon || existing.icon, downloadUrl: seed?.downloadUrl || existing.downloadUrl } : seed!;
       }).filter(Boolean) as ApkItem[];
 
-      const remainingApps = parsed.filter((a: ApkItem) => !priorityIds.includes(a.id) && a.id !== 'raqeeb-pro-app');
+      const remainingApps = sanitizedParsed.filter((a: ApkItem) => !priorityIds.includes(a.id) && a.id !== 'raqeeb-pro-app');
       const merged = [...topApps, ...remainingApps];
       localStorage.setItem(STORAGE_KEYS.APKS, JSON.stringify(merged));
       return merged;
     }
 
-    return parsed;
+    return sanitizedParsed;
   } catch {
     return INITIAL_APKS;
   }
@@ -915,7 +955,18 @@ export const getStoredSettings = (): AdminSettings => {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
     if (!raw) return DEFAULT_SETTINGS;
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    const merged = { ...DEFAULT_SETTINGS, ...parsed };
+    // Migrate legacy default brand name to متجر رقيب برو
+    if (
+      merged.appName === 'رقيب للبرمجة والتسويق' ||
+      merged.appName === 'رقيب برو' ||
+      !merged.appName
+    ) {
+      merged.appName = 'متجر رقيب برو';
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(merged));
+    }
+    return merged;
   } catch {
     return DEFAULT_SETTINGS;
   }

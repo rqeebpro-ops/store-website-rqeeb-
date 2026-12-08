@@ -38,15 +38,13 @@ interface NavbarProps {
   onSelectCategory: (cat: ServiceCategory) => void;
   onSelectArticle: (articleId: string) => void;
   onOpenOrderModal: (serviceTitle?: string) => void;
+  onOpenProgrammingStore: (cat?: ServiceCategory) => void;
   phone: string;
   lang: Language;
   onToggleLanguage: () => void;
   onOpenDownloadModal: () => void;
   onOpenPinModal: () => void;
   isAppUnlocked: boolean;
-  onOpenAdminLogin: () => void;
-  isAdminLoggedIn?: boolean;
-  onOpenAdminDashboard?: () => void;
   categoriesList?: CategoryOrderItem[];
   appName?: string;
   appSlogan?: string;
@@ -56,15 +54,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectCategory,
   onSelectArticle,
   onOpenOrderModal,
+  onOpenProgrammingStore,
   phone,
   lang,
   onToggleLanguage,
   onOpenDownloadModal,
   onOpenPinModal,
   isAppUnlocked,
-  onOpenAdminLogin,
-  isAdminLoggedIn = false,
-  onOpenAdminDashboard,
   categoriesList,
   appName,
   appSlogan
@@ -81,29 +77,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // 10-clicks secret trigger on the logo (No visible button on the site)
-  const [logoClicks, setLogoClicks] = useState<number>(0);
-  const clickTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  const handleLogoSecretClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const nextCount = logoClicks + 1;
-    setLogoClicks(nextCount);
-
-    if (clickTimerRef.current) clearTimeout(clickTimerRef.current);
-    clickTimerRef.current = setTimeout(() => {
-      setLogoClicks(0);
-    }, 4000);
-
-    if (nextCount >= 10) {
-      setLogoClicks(0);
-      if (clickTimerRef.current) clearTimeout(clickTimerRef.current);
-      if (isAdminLoggedIn && onOpenAdminDashboard) {
-        onOpenAdminDashboard();
-      } else {
-        onOpenAdminLogin();
-      }
-    }
+  const handleLogoClick = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const servicesRef = useRef<HTMLDivElement>(null);
@@ -241,20 +216,20 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20">
           
-          {/* Brand Logo with 10-Clicks Secret Admin Trigger (No visible admin button!) */}
+          {/* Brand Logo */}
           <div className="relative flex items-center gap-2 sm:gap-3 min-w-0 shrink max-w-[200px] xs:max-w-[260px] sm:max-w-none">
             <button
-              onClick={handleLogoSecretClick}
+              onClick={handleLogoClick}
               type="button"
               className="flex items-center gap-2 sm:gap-3 group text-right cursor-pointer select-none bg-transparent border-none p-0 focus:outline-none min-w-0"
-              title={isAr ? 'شعار منصة رقيب الرسمية' : 'Raqeeb Brand Logo'}
+              title={isAr ? 'شعار متجر رقيب برو' : 'Rqeeb Pro Store Logo'}
             >
-              {/* Official Gold & Navy Badge Logo */}
+              {/* Official Brand Logo */}
               <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 via-amber-200 to-amber-500 shadow-md shadow-amber-500/20 group-hover:shadow-amber-500/40 group-hover:scale-105 transition-all shrink-0">
                 <img 
-                  src="/assets/aistudio/Rqeeb_unified_icons_gold_b927d66b.png" 
+                  src="/assets/aistudio/1796761209584_4d954da4.jpg" 
                   alt={appName && isAr ? appName : t.brandName}
-                  className="w-full h-full object-cover rounded-full bg-[#0A2351]"
+                  className="w-full h-full object-cover rounded-full bg-white"
                   loading="eager"
                 />
               </div>
@@ -272,14 +247,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </span>
               </div>
             </button>
-
-            {/* Discreet countdown badge when owner taps 4 or more times */}
-            {logoClicks >= 4 && (
-              <div className="absolute -bottom-8 right-0 z-50 bg-[#071838] border border-blue-400 text-blue-200 px-3 py-1 rounded-full text-[10px] font-bold shadow-xl animate-bounce flex items-center gap-1.5 whitespace-nowrap">
-                <Lock className="w-3 h-3 text-[#3B82F6]" />
-                <span>{isAr ? `متبقي ${10 - logoClicks} ضغطات للدخول` : `${10 - logoClicks} clicks left`}</span>
-              </div>
-            )}
           </div>
 
           {/* Desktop Navigation Links & Dropdowns (Clean White Links) */}
@@ -301,7 +268,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="text-[9px] bg-emerald-600 text-white px-1.5 py-0.5 rounded-full font-bold">APK</span>
             </a>
 
-            {/* Dropdown 1: Categories & Services */}
+            {/* Programming Store Button */}
+            <button
+              type="button"
+              onClick={() => onOpenProgrammingStore('all')}
+              className="px-3 py-2 text-sm font-bold text-cyan-200 hover:text-white rounded-lg bg-blue-900/40 hover:bg-blue-800/60 border border-blue-700/40 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <Code className="w-4 h-4 text-cyan-300" />
+              <span>{t.programmingStore}</span>
+            </button>
+
+            {/* Dropdown 1: Categories & Services inside Programming Store */}
             <div className="relative" ref={servicesRef}>
               <button
                 onClick={() => {
@@ -317,19 +294,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               {servicesDropdownOpen && (
                 <div className={`absolute top-full ${isAr ? 'right-0' : 'left-0'} mt-2 w-80 bg-white border border-[#DBEAFE] rounded-2xl shadow-2xl p-2 z-50 text-[#0F172A]`}>
                   <div className="text-[11px] font-bold text-[#64748B] px-3 py-1.5 border-b border-[#DBEAFE]">
-                    {t.serviceCategories}
+                    {t.programmingStore}
                   </div>
                   <div className="mt-1 space-y-1">
                     {categories.map((cat) => (
                       <button
                         key={cat.id}
                         onClick={() => {
-                          onSelectCategory(cat.id);
                           setServicesDropdownOpen(false);
-                          const el = document.getElementById('services-section');
-                          if (el) el.scrollIntoView({ behavior: 'smooth' });
+                          onOpenProgrammingStore(cat.id);
                         }}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-xs font-bold text-[#0F172A] hover:bg-blue-50 rounded-xl transition ${isAr ? 'text-right' : 'text-left'}`}
+                        className={`w-full flex items-center justify-between px-3 py-2 text-xs font-bold text-[#0F172A] hover:bg-blue-50 rounded-xl transition cursor-pointer ${isAr ? 'text-right' : 'text-left'}`}
                       >
                         <div className="flex items-center gap-2.5">
                           <span className="p-1.5 rounded-lg bg-blue-50 text-[#3B82F6]">
@@ -474,9 +449,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 via-amber-200 to-amber-500 shadow-md shrink-0">
                   <img 
-                    src="/assets/aistudio/Rqeeb_unified_icons_gold_b927d66b.png" 
+                    src="/assets/aistudio/1796761209584_4d954da4.jpg" 
                     alt={appName && isAr ? appName : t.brandName}
-                    className="w-full h-full object-cover rounded-full bg-[#0A2351]"
+                    className="w-full h-full object-cover rounded-full bg-white"
                   />
                 </div>
                 <div>
@@ -660,14 +635,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <span className="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full font-bold">APK</span>
                 </a>
 
-                <a
-                  href="#services-section"
-                  onClick={() => setSidebarOpen(false)}
-                  className="flex items-center justify-between p-3 rounded-xl hover:bg-[#0e2c66] transition text-sm font-bold text-white"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSidebarOpen(false);
+                    onOpenProgrammingStore('all');
+                  }}
+                  className="w-full flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-cyan-900/60 to-blue-900/60 border border-cyan-500/40 hover:bg-blue-800 transition text-sm font-bold text-white cursor-pointer"
                 >
-                  <span>{t.servicesDirectory}</span>
-                  {isAr ? <ArrowLeft className="w-4 h-4 text-blue-300" /> : <ArrowRight className="w-4 h-4 text-blue-300" />}
-                </a>
+                  <div className="flex items-center gap-2">
+                    <Code className="w-4 h-4 text-cyan-300" />
+                    <span>{t.programmingStore}</span>
+                  </div>
+                  {isAr ? <ArrowLeft className="w-4 h-4 text-cyan-300" /> : <ArrowRight className="w-4 h-4 text-cyan-300" />}
+                </button>
 
                 <a
                   href="#process-section"
@@ -697,12 +678,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </a>
               </div>
 
-              {/* Dynamic Categories Grid in the Owner's Custom Order! */}
+              {/* Dynamic Categories Grid in the Owner's Custom Order -> Opens Programming Store! */}
               <div className="p-4 rounded-2xl bg-[#0e2c66] border border-blue-800/50 space-y-3">
                 <div className="text-xs font-bold text-blue-200 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <Layers className="w-4 h-4 text-[#3B82F6]" />
-                    <span>{t.serviceCategories}:</span>
+                    <span>{t.programmingStore}:</span>
                   </div>
                   <span className="text-[11px] text-blue-300">({categories.length})</span>
                 </div>
@@ -712,10 +693,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <button
                       key={cat.id}
                       onClick={() => {
-                        onSelectCategory(cat.id);
                         setSidebarOpen(false);
-                        const el = document.getElementById('services-section');
-                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                        onOpenProgrammingStore(cat.id);
                       }}
                       className={`p-2.5 rounded-xl bg-[#0A2351] hover:bg-blue-900/80 text-white flex items-center justify-between border border-blue-800/50 transition cursor-pointer text-xs font-semibold ${isAr ? 'text-right' : 'text-left'}`}
                     >

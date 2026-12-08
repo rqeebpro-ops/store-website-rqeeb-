@@ -5,9 +5,7 @@ import {
   Award, 
   Mail, 
   Download, 
-  Menu,
-  CheckCircle2,
-  Smartphone
+  Code
 } from 'lucide-react';
 import { Language } from '../types';
 import { UI_TRANSLATIONS } from '../i18n/translations';
@@ -17,19 +15,17 @@ interface MobileBottomNavProps {
   onOpenDownloadModal: () => void;
   onOpenContactModal?: () => void;
   onOpenSidebar: () => void;
+  onOpenProgrammingStore: () => void;
   phone: string;
 }
 
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   lang,
   onOpenDownloadModal,
-  onOpenContactModal,
-  onOpenSidebar,
-  phone
+  onOpenProgrammingStore,
 }) => {
   const isAr = lang === 'ar';
-  const t = UI_TRANSLATIONS[lang];
-  const [activeTab, setActiveTab] = useState<'home' | 'store' | 'process' | 'contact'>('home');
+  const [activeTab, setActiveTab] = useState<'home' | 'store' | 'programming' | 'process' | 'contact'>('home');
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [isInstalled, setIsInstalled] = useState<boolean>(false);
 
@@ -96,14 +92,14 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-8 h-8 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-amber-500 shrink-0">
                 <img 
-                  src="/assets/aistudio/Rqeeb_unified_icons_gold_b927d66b.png" 
-                  alt="رقيب" 
-                  className="w-full h-full object-cover rounded-full bg-[#0A2351]"
+                  src="/assets/aistudio/1796761209584_4d954da4.jpg" 
+                  alt="متجر رقيب برو" 
+                  className="w-full h-full object-cover rounded-full bg-white"
                 />
               </div>
               <div className="truncate">
                 <div className="text-[11px] font-black text-white truncate">
-                  {isAr ? 'تثبيت تطبيق رقيب على هاتفك' : 'Install Raqeeb App on Phone'}
+                  {isAr ? 'تثبيت متجر رقيب برو على هاتفك' : 'Install Rqeeb Pro Store App'}
                 </div>
                 <div className="text-[9px] text-cyan-300 truncate">
                   {isAr ? 'تصفح أسرع، بدون إنترنت، ووصول فوري' : 'Faster browsing, offline & instant access'}
@@ -122,14 +118,14 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         </div>
       )}
 
-      {/* Native Bottom App Navigation Bar (Matches user screenshot) */}
+      {/* Native Bottom App Navigation Bar */}
       <nav 
         aria-label="Mobile Navigation Bar"
         className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-[#0A2351]/95 backdrop-blur-lg border-t border-blue-900/60 shadow-[0_-4px_25px_rgba(0,0,0,0.35)] select-none"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
         dir="ltr"
       >
-        <div className="grid grid-cols-4 h-16 max-w-lg mx-auto px-2 items-center text-center">
+        <div className="grid grid-cols-5 h-16 max-w-lg mx-auto px-1 items-center text-center">
           
           {/* Tab 1: Home */}
           <button
@@ -141,7 +137,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             <div className={`p-1 rounded-xl transition ${activeTab === 'home' ? 'bg-blue-900/40' : ''}`}>
               <Home className="w-5 h-5" />
             </div>
-            <span className="text-[10px] tracking-tight mt-0.5">
+            <span className="text-[10px] tracking-tight mt-0.5 whitespace-nowrap">
               {isAr ? 'الرئيسية' : 'Home'}
             </span>
           </button>
@@ -156,12 +152,30 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             <div className={`p-1 rounded-xl transition ${activeTab === 'store' ? 'bg-blue-900/40' : ''}`}>
               <ShoppingCart className="w-5 h-5" />
             </div>
-            <span className="text-[10px] tracking-tight mt-0.5">
+            <span className="text-[10px] tracking-tight mt-0.5 whitespace-nowrap">
               {isAr ? 'المتجر' : 'Store'}
             </span>
           </button>
 
-          {/* Tab 3: Process */}
+          {/* Tab 3: Programming Store */}
+          <button
+            onClick={() => {
+              setActiveTab('programming');
+              onOpenProgrammingStore();
+            }}
+            className={`flex flex-col items-center justify-center h-full transition cursor-pointer ${
+              activeTab === 'programming' ? 'text-cyan-300 font-bold' : 'text-cyan-400 hover:text-white'
+            }`}
+          >
+            <div className={`p-1.5 rounded-xl transition ${activeTab === 'programming' ? 'bg-cyan-500/20' : 'bg-blue-900/50'}`}>
+              <Code className="w-5 h-5" />
+            </div>
+            <span className="text-[9px] tracking-tight mt-0.5 whitespace-nowrap font-bold">
+              {isAr ? 'متجر البرمجة' : 'Code Store'}
+            </span>
+          </button>
+
+          {/* Tab 4: Process */}
           <button
             onClick={() => scrollTo('process-section', 'process')}
             className={`flex flex-col items-center justify-center h-full transition cursor-pointer ${
@@ -171,12 +185,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             <div className={`p-1 rounded-xl transition ${activeTab === 'process' ? 'bg-blue-900/40' : ''}`}>
               <Award className="w-5 h-5" />
             </div>
-            <span className="text-[10px] tracking-tight mt-0.5">
+            <span className="text-[10px] tracking-tight mt-0.5 whitespace-nowrap">
               {isAr ? 'الخطوات' : 'Process'}
             </span>
           </button>
 
-          {/* Tab 4: Contact */}
+          {/* Tab 5: Contact */}
           <button
             onClick={() => scrollTo('contact-section', 'contact')}
             className={`flex flex-col items-center justify-center h-full transition cursor-pointer ${
@@ -186,7 +200,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             <div className={`p-1 rounded-xl transition ${activeTab === 'contact' ? 'bg-blue-900/40' : ''}`}>
               <Mail className="w-5 h-5" />
             </div>
-            <span className="text-[10px] tracking-tight mt-0.5">
+            <span className="text-[10px] tracking-tight mt-0.5 whitespace-nowrap">
               {isAr ? 'تواصل' : 'Contact'}
             </span>
           </button>

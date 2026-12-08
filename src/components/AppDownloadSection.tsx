@@ -88,14 +88,14 @@ export const AppDownloadSection: React.FC<AppDownloadSectionProps> = ({
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-full overflow-hidden bg-gradient-to-tr from-amber-400 via-amber-200 to-amber-500 shadow-md p-0.5 flex items-center justify-center shrink-0">
                     <img 
-                      src="/assets/aistudio/Rqeeb_unified_icons_gold_b927d66b.png" 
-                      alt="تطبيق رقيب" 
-                      className="w-full h-full object-cover rounded-full bg-[#0A2351]"
+                      src="/assets/aistudio/1796761209584_4d954da4.jpg" 
+                      alt="متجر رقيب برو" 
+                      className="w-full h-full object-cover rounded-full bg-white"
                     />
                   </div>
                   <div>
                     <h3 className="text-base sm:text-lg font-black text-[#0F172A] flex items-center gap-2">
-                      <span>{isAr ? 'تطبيق رَقِـيـب (نسخة APK)' : 'Raqeeb App (APK Release)'}</span>
+                      <span>{isAr ? 'تطبيق متجر رقيب برو (نسخة APK)' : 'Rqeeb Pro Store App (APK)'}</span>
                     </h3>
                     <div className="flex items-center gap-2 text-[11px] text-[#64748B] font-mono">
                       <span>v2.2</span>
@@ -306,7 +306,7 @@ export const AppDownloadSection: React.FC<AppDownloadSectionProps> = ({
                         R
                       </div>
                       <div>
-                        <div className="text-xs font-bold text-white leading-none">رَقِـيـب PRO</div>
+                        <div className="text-xs font-bold text-white leading-none">متجر رقيب برو</div>
                         <div className="text-[9px] text-blue-300 font-mono">v2.2 Verified</div>
                       </div>
                     </div>

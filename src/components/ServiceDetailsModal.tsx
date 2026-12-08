@@ -30,14 +30,14 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
 
   const isAr = lang === 'ar';
   const whatsappMessage = isAr 
-    ? `السلام عليكم، أرغب في طلب خدمة (${service.title}) من مركز رقيب للبرمجة والتسويق. أرجو تزويدي بالتفاصيل والتكلفة والبدء بالتنفيذ.`
-    : `Hello, I would like to request the service (${service.title}) from Raqeeb Tech & Marketing. Please provide details, pricing, and execution steps.`;
+    ? `السلام عليكم، أرغب في طلب خدمة (${service.title}) من متجر رقيب برو. أرجو تزويدي بالتفاصيل والتكلفة والبدء بالتنفيذ.`
+    : `Hello, I would like to request the service (${service.title}) from Rqeeb Pro Store. Please provide details, pricing, and execution steps.`;
 
   const whatsappUrl = `https://wa.me/967${phone}?text=${encodeURIComponent(whatsappMessage)}`;
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div 

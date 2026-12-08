@@ -84,7 +84,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
 
             <div className="space-y-2">
               <h2 className="text-xl sm:text-2xl font-black text-white">
-                رقيب برو (Rqeeb Pro)
+                متجر رقيب برو (Rqeeb Pro Store)
               </h2>
               <p className="text-sm text-blue-200">
                 حدث تحديث في ملفات الموقع، اضغط على زر التحديث لعرض أحدث إصدار.
@@ -110,7 +110,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
             </div>
 
             <p className="text-[11px] text-blue-300/60 pt-2 border-t border-white/10">
-              مركز رقيب للبرمجة والتسويق • هاتف الدعم: 785502919
+              متجر رقيب برو للتطبيقات والبرمجة • هاتف الدعم: 785502919
             </p>
           </div>
         </div>

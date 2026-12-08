@@ -51,7 +51,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ phone, lang }) =
             <span>{isAr ? 'تواصل مباشر وخدمة سريعة' : 'Direct Contact & Fast Response'}</span>
           </div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-[#0F172A]">
-            {isAr ? 'تواصل مع فريق رقيب للبرمجة والتسويق' : 'Contact Raqeeb Programming & Marketing Team'}
+            {isAr ? 'تواصل مع فريق متجر رقيب برو' : 'Contact Rqeeb Pro Store Team'}
           </h2>
           <p className="text-xs sm:text-sm text-[#64748B]">
             {isAr ? 'فريق المهندسين والمبرمجين وخبراء التسويق جاهزون للإجابة على استفساراتكم وتنفيذ طلباتكم بأعلى كفاءة.' : 'Our engineers and marketing experts are ready 24/7 to solve your inquiries with verified precision.'}

@@ -6,8 +6,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { CategoriesFilter } from './components/CategoriesFilter';
-import { ServiceCard } from './components/ServiceCard';
+import { ProgrammingStoreModal } from './components/ProgrammingStoreModal';
 import { ServiceDetailsModal } from './components/ServiceDetailsModal';
 import { RequestServiceModal } from './components/RequestServiceModal';
 import { AppDownloadModal } from './components/AppDownloadModal';
@@ -20,17 +19,16 @@ import { AdminDashboardModal } from './components/AdminDashboardModal';
 import { WorkflowSection } from './components/WorkflowSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { ContactSection } from './components/ContactSection';
+import { ProgrammingHighlightsSection } from './components/ProgrammingHighlightsSection';
 import { Footer } from './components/Footer';
 import { SocialFloatingBar } from './components/SocialFloatingBar';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { SERVICES_DATA } from './data/servicesData';
-import { SERVICES_DATA_EN } from './data/servicesDataEn';
 import { ARTICLES_DATA_EN } from './data/articlesDataEn';
-import { ServiceCategory, ServiceItem, Language, ArticleItem } from './types';
-import { UI_TRANSLATIONS } from './i18n/translations';
+import { ServiceCategory, ServiceItem, Language } from './types';
 import { checkIsAppUnlocked } from './utils/securityConfig';
 import { 
   isAdminAuthenticated, 
+  setAdminSession,
   getStoredServices, 
   getStoredArticles, 
   getStoredSettings,
@@ -38,12 +36,18 @@ import {
   getStoredTheme,
   applyThemeToDocument
 } from './utils/adminStorage';
-import { Sparkles, SearchX } from 'lucide-react';
 
 export default function App() {
   const [dataVersion, setDataVersion] = useState<number>(0);
   const settings = useMemo(() => getStoredSettings(), [dataVersion]);
   const PHONE_NUMBER = settings.ownerPhone || '785502919';
+
+  // Detect standalone Owner & Admin subdomain: admin3253.rqeebpro.store
+  const isAdminHost = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    const host = window.location.hostname.toLowerCase();
+    return host === 'admin3253.rqeebpro.store' || host.startsWith('admin3253.');
+  }, []);
 
   // Apply theme dynamically to document root whenever theme or dataVersion changes
   useEffect(() => {
@@ -53,34 +57,40 @@ export default function App() {
 
   const [lang, setLang] = useState<Language>('ar');
 
-  // Synchronize document lang, dir, and title for SEO and accessibility
+  // Synchronize document lang, dir, title, and robots meta tag
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    if (lang === 'ar') {
-      document.title = 'رقيب برو (Rqeeb Pro) | المركز المعتمد لخدمات البرمجة، فك الشفرات والتسويق الرقمي';
+
+    if (isAdminHost) {
+      document.title = lang === 'ar'
+        ? 'لوحة تحكم المالك | متجر رقيب برو'
+        : 'Owner Control Panel | Rqeeb Pro Store';
+      const robotsMeta = document.querySelector('meta[name="robots"]');
+      if (robotsMeta) {
+        robotsMeta.setAttribute('content', 'noindex, nofollow');
+      }
+    } else if (lang === 'ar') {
+      document.title = 'متجر رقيب برو (Rqeeb Pro Store) | للتطبيقات، المنتجات وخدمات البرمجة';
     } else {
-      document.title = 'Rqeeb Pro | Certified Carrier Unlocking, Software & Digital Marketing Solutions';
+      document.title = 'Rqeeb Pro Store | Apps, Products & Programming Solutions';
     }
-  }, [lang]);
+  }, [lang, isAdminHost]);
 
   const [activeCategory, setActiveCategory] = useState<ServiceCategory>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [isProgrammingStoreOpen, setIsProgrammingStoreOpen] = useState<boolean>(false);
   const [selectedServiceForDetails, setSelectedServiceForDetails] = useState<ServiceItem | null>(null);
   const [isOrderModalOpen, setIsOrderModalOpen] = useState<boolean>(false);
   const [isDownloadModalOpen, setIsDownloadModalOpen] = useState<boolean>(false);
   const [isPinModalOpen, setIsPinModalOpen] = useState<boolean>(false);
   const [isAppUnlocked, setIsAppUnlocked] = useState<boolean>(() => checkIsAppUnlocked());
   
-  // Admin State
-  const [isAdminLoginOpen, setIsAdminLoginOpen] = useState<boolean>(false);
-  const [isAdminDashboardOpen, setIsAdminDashboardOpen] = useState<boolean>(false);
+  // Standalone Admin Auth State (used exclusively on admin3253.rqeebpro.store)
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(() => isAdminAuthenticated());
 
   const [orderModalServiceTitle, setOrderModalServiceTitle] = useState<string>('');
   const [selectedArticleId, setSelectedArticleId] = useState<string | null>(null);
-
-  const t = UI_TRANSLATIONS[lang];
   
   // Dynamic Services, Articles, and Categories loaded with localStorage persistence
   const allServices = useMemo(() => {
@@ -99,23 +109,10 @@ export default function App() {
     setLang(prev => (prev === 'ar' ? 'en' : 'ar'));
   };
 
-  // Filtered services calculation based on active language and search
-  const filteredServices = useMemo(() => {
-    return allServices.filter((service) => {
-      const matchesCategory = activeCategory === 'all' || service.category === activeCategory;
-      if (!searchQuery.trim()) return matchesCategory;
-
-      const q = searchQuery.toLowerCase().trim();
-      const matchesText = 
-        service.title.toLowerCase().includes(q) ||
-        service.shortDesc.toLowerCase().includes(q) ||
-        service.fullDesc.toLowerCase().includes(q) ||
-        service.categoryName.toLowerCase().includes(q) ||
-        service.features.some(f => f.toLowerCase().includes(q));
-
-      return matchesCategory && matchesText;
-    });
-  }, [allServices, activeCategory, searchQuery]);
+  const openProgrammingStore = (cat?: ServiceCategory) => {
+    if (cat) setActiveCategory(cat);
+    setIsProgrammingStoreOpen(true);
+  };
 
   const handleOpenOrderModal = (serviceTitle?: string) => {
     setOrderModalServiceTitle(serviceTitle || '');
@@ -125,6 +122,43 @@ export default function App() {
   const handleSelectArticleFromNav = (articleId: string) => {
     setSelectedArticleId(articleId);
   };
+
+  if (isAdminHost) {
+    return (
+      <div
+        className="min-h-screen bg-slate-950 text-white"
+        dir={lang === 'ar' ? 'rtl' : 'ltr'}
+        style={{ fontFamily: 'var(--theme-font-family, "Cairo", "Tajawal", sans-serif)' }}
+      >
+        {!isAdminLoggedIn ? (
+          <AdminLoginModal
+            isOpen={true}
+            standalone={true}
+            onClose={() => {
+              window.location.href = 'https://rqeebpro.store';
+            }}
+            onLoginSuccess={() => {
+              setIsAdminLoggedIn(true);
+            }}
+            lang={lang}
+          />
+        ) : (
+          <AdminDashboardModal
+            isOpen={true}
+            standalone={true}
+            onClose={() => {
+              setAdminSession(false);
+              setIsAdminLoggedIn(false);
+            }}
+            lang={lang}
+            onDataChanged={() => {
+              setDataVersion(v => v + 1);
+            }}
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div 
@@ -139,18 +173,16 @@ export default function App() {
       {/* Top Navigation Bar with dropdowns, language switch, and contact */}
       <Navbar
         activeCategory={activeCategory}
-        onSelectCategory={(cat) => setActiveCategory(cat)}
+        onSelectCategory={(cat) => openProgrammingStore(cat)}
         onSelectArticle={handleSelectArticleFromNav}
         onOpenOrderModal={handleOpenOrderModal}
+        onOpenProgrammingStore={openProgrammingStore}
         phone={PHONE_NUMBER}
         lang={lang}
         onToggleLanguage={toggleLanguage}
         onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
         onOpenPinModal={() => setIsPinModalOpen(true)}
         isAppUnlocked={isAppUnlocked}
-        onOpenAdminLogin={() => setIsAdminLoginOpen(true)}
-        isAdminLoggedIn={isAdminLoggedIn}
-        onOpenAdminDashboard={() => setIsAdminDashboardOpen(true)}
         categoriesList={categoriesList}
         appName={settings.appName}
         appSlogan={settings.appSlogan}
@@ -162,112 +194,17 @@ export default function App() {
         {/* Hero Section */}
         <Hero
           phone={PHONE_NUMBER}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onOpenOrderModal={handleOpenOrderModal}
-          onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
-          onOpenPinModal={() => setIsPinModalOpen(true)}
-          isAppUnlocked={isAppUnlocked}
           heroBadgeText={settings.heroBadgeText}
-          statsOrdersCompleted={settings.statsOrdersCompleted}
-          statsSuccessRate={settings.statsSuccessRate}
-          statsSupportAvailability={settings.statsSupportAvailability}
-          onSelectCategory={(cat) => {
-            setActiveCategory(cat);
-            const el = document.getElementById('services-section');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          }}
           lang={lang}
         />
-
-        {/* Services Section with Categories & Filter */}
-        <section id="services-section" className="py-16 sm:py-20 relative overflow-hidden">
-          {/* Decorative soft blue circles for background */}
-          <div className="absolute top-1/2 left-0 w-80 h-80 bg-blue-300/10 rounded-full blur-[100px] pointer-events-none" />
-          <div className="absolute bottom-10 right-0 w-96 h-96 bg-sky-400/10 rounded-full blur-[120px] pointer-events-none" />
-
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            
-            {/* Section Heading */}
-            <div className="text-center max-w-3xl mx-auto space-y-3 mb-10">
-              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-[#2563EB] text-xs font-bold border border-[#DBEAFE] shadow-sm">
-                <Sparkles className="w-3.5 h-3.5 text-[#3B82F6]" />
-                <span>{t.servicesDirectory}</span>
-              </div>
-              <h2 className="text-2xl sm:text-4xl font-black text-[#0F172A] tracking-tight">
-                {t.allServicesTitle}
-              </h2>
-              <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
-                {t.allServicesSubtitle}
-              </p>
-            </div>
-
-            {/* Categories Filter Tabs */}
-            <div className="mb-10">
-              <CategoriesFilter
-                activeCategory={activeCategory}
-                onSelectCategory={(cat) => setActiveCategory(cat)}
-                lang={lang}
-                categoriesList={categoriesList}
-              />
-            </div>
-
-            {/* Search active notice if typing */}
-            {searchQuery && (
-              <div className="mb-6 p-3.5 rounded-2xl bg-white border border-[#DBEAFE] shadow-sm flex items-center justify-between text-xs text-[#64748B]">
-                <div>
-                  {t.searchResultsFor}: <strong className="text-[#2563EB]">"{searchQuery}"</strong> ({filteredServices.length} {t.servicesCountSuffix})
-                </div>
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="text-[#2563EB] hover:underline font-bold cursor-pointer"
-                >
-                  {t.cancelSearch}
-                </button>
-              </div>
-            )}
-
-            {/* Services Grid */}
-            {filteredServices.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredServices.map((service) => (
-                  <ServiceCard
-                    key={service.id}
-                    service={service}
-                    onViewDetails={(s) => setSelectedServiceForDetails(s)}
-                    onOrderNow={(s) => handleOpenOrderModal(s.title)}
-                    lang={lang}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="p-12 text-center rounded-3xl bg-white border border-[#DBEAFE] space-y-4 max-w-md mx-auto shadow-[0_4px_20px_rgba(37,99,235,0.06)]">
-                <div className="w-16 h-16 rounded-full bg-blue-50 text-[#3B82F6] flex items-center justify-center mx-auto border border-[#DBEAFE]">
-                  <SearchX className="w-8 h-8" />
-                </div>
-                <h3 className="text-base font-bold text-[#0F172A]">{t.noServicesFound}</h3>
-                <p className="text-xs text-[#64748B]">
-                  {t.tryDifferentQuery}
-                </p>
-                <button
-                  onClick={() => {
-                    setSearchQuery('');
-                    setActiveCategory('all');
-                  }}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] text-white text-xs font-bold cursor-pointer shadow-md hover:from-[#1D4ED8] hover:to-[#1E40AF] transition"
-                >
-                  {t.showAllServices}
-                </button>
-              </div>
-            )}
-
-          </div>
-        </section>
 
         {/* Dedicated APK Android Apps & Games Store Section */}
         <ApkStoreSection 
           lang={lang}
+          phone={PHONE_NUMBER}
           onOpenPinModal={() => setIsPinModalOpen(true)}
+          onOpenOrderModal={handleOpenOrderModal}
+          onOpenProgrammingStore={() => openProgrammingStore('all')}
           isAppUnlocked={isAppUnlocked}
         />
 
@@ -296,16 +233,28 @@ export default function App() {
         {/* Contact and Direct Consultation Section */}
         <ContactSection phone={PHONE_NUMBER} lang={lang} />
 
+        {/* Bottom Programming Highlights, Action Controls, Social Bar & Trust Statistics Section */}
+        <ProgrammingHighlightsSection
+          lang={lang}
+          phone={PHONE_NUMBER}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          onOpenOrderModal={handleOpenOrderModal}
+          onOpenProgrammingStore={openProgrammingStore}
+          onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
+          onOpenPinModal={() => setIsPinModalOpen(true)}
+          isAppUnlocked={isAppUnlocked}
+          statsOrdersCompleted={settings.statsOrdersCompleted}
+          statsSuccessRate={settings.statsSuccessRate}
+          statsSupportAvailability={settings.statsSupportAvailability}
+        />
+
       </main>
 
       {/* Footer with links, phone number and copyright */}
       <Footer
         phone={PHONE_NUMBER}
-        onSelectCategory={(cat) => {
-          setActiveCategory(cat);
-          const el = document.getElementById('services-section');
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }}
+        onSelectCategory={(cat) => openProgrammingStore(cat)}
         lang={lang}
         onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
         appName={settings.appName}
@@ -318,18 +267,33 @@ export default function App() {
         lang={lang} 
         onOpenPinModal={() => setIsPinModalOpen(true)}
         isAppUnlocked={isAppUnlocked}
-        isAdminLoggedIn={isAdminLoggedIn}
-        onOpenAdminDashboard={() => setIsAdminDashboardOpen(true)}
       />
 
-      {/* Native Mobile Bottom Navigation Bar (Matching user screenshot with Home, Store, Process, Contact, and Install PWA) */}
+      {/* Native Mobile Bottom Navigation Bar */}
       <MobileBottomNav
         lang={lang}
         phone={PHONE_NUMBER}
         onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
+        onOpenProgrammingStore={() => openProgrammingStore('all')}
         onOpenSidebar={() => {
           window.dispatchEvent(new CustomEvent('raqeeb:open_sidebar'));
         }}
+      />
+
+      {/* Programming Store Modal (Houses recovery, unlocking, software & service ordering) */}
+      <ProgrammingStoreModal
+        isOpen={isProgrammingStoreOpen}
+        onClose={() => setIsProgrammingStoreOpen(false)}
+        lang={lang}
+        phone={PHONE_NUMBER}
+        services={allServices}
+        categoriesList={categoriesList}
+        activeCategory={activeCategory}
+        onSelectCategory={(cat) => setActiveCategory(cat)}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onViewDetails={(s) => setSelectedServiceForDetails(s)}
+        onOrderService={(serviceTitle) => handleOpenOrderModal(serviceTitle)}
       />
 
       {/* Service Details & Step-by-step Modal */}
@@ -365,27 +329,6 @@ export default function App() {
         lang={lang}
         onActivatedSuccess={() => {
           setIsAppUnlocked(true);
-        }}
-      />
-
-      {/* Secret Admin Login Modal (Triggered by 10 clicks on App Logo) */}
-      <AdminLoginModal
-        isOpen={isAdminLoginOpen}
-        onClose={() => setIsAdminLoginOpen(false)}
-        onLoginSuccess={() => {
-          setIsAdminLoggedIn(true);
-          setIsAdminDashboardOpen(true);
-        }}
-        lang={lang}
-      />
-
-      {/* Master Admin Dashboard Modal with Full Privileges */}
-      <AdminDashboardModal
-        isOpen={isAdminDashboardOpen}
-        onClose={() => setIsAdminDashboardOpen(false)}
-        lang={lang}
-        onDataChanged={() => {
-          setDataVersion(v => v + 1);
         }}
       />
 

@@ -101,19 +101,22 @@ import {
   resetToDefaults,
   setAdminSession
 } from '../utils/adminStorage';
+import { ApkIconRenderer } from './ProductCustomArtwork';
 
 interface AdminDashboardModalProps {
   isOpen: boolean;
   onClose: () => void;
   lang?: Language;
   onDataChanged?: () => void;
+  standalone?: boolean;
 }
 
 export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   isOpen,
   onClose,
   lang = 'ar',
-  onDataChanged
+  onDataChanged,
+  standalone = false
 }) => {
   const isAr = lang === 'ar';
 
@@ -414,7 +417,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
       version: editingApk.version || 'v1.0',
       size: editingApk.size || '20 MB',
       downloadUrl: editingApk.downloadUrl,
-      icon: editingApk.icon || 'https://images.unsplash.com/photo-1616469829941-c7200edec809?w=300&q=80',
+      icon: editingApk.icon || 'svg:gamepad',
       screenshots: editingApk.screenshots || [],
       description: editingApk.description || '',
       features: editingApk.features || ['متوافق مع أندرويد', 'تحميل سريع ومباشر'],
@@ -621,15 +624,15 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 via-amber-200 to-amber-500 shadow-lg shadow-amber-500/20 shrink-0">
               <img 
-                src="/assets/aistudio/Rqeeb_unified_icons_gold_b927d66b.png" 
-                alt="لوجو رقيب" 
-                className="w-full h-full object-cover rounded-full bg-[#0A2351]"
+                src="/assets/aistudio/1796761209584_4d954da4.jpg" 
+                alt="لوجو متجر رقيب برو" 
+                className="w-full h-full object-cover rounded-full bg-white"
               />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-base sm:text-lg font-black text-white">
-                  {isAr ? 'لوحة تحكم النظام الشاملة - رقيب' : 'Raqeeb Master Admin Panel'}
+                  {isAr ? 'لوحة تحكم النظام الشاملة - متجر رقيب برو' : 'Rqeeb Pro Store Admin Panel'}
                 </h1>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-600/50 text-emerald-300 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -644,6 +647,17 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
           {/* Quick Actions & Close */}
           <div className="flex items-center gap-2">
+            {standalone && (
+              <a
+                href="https://rqeebpro.store"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-950/70 hover:bg-blue-900 border border-blue-700/50 text-blue-300 text-xs font-bold transition"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{isAr ? 'فتح المتجر' : 'View Store'}</span>
+              </a>
+            )}
             <button
               onClick={refreshData}
               title={isAr ? 'تحديث البيانات' : 'Refresh'}
@@ -658,13 +672,15 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{isAr ? 'تسجيل خروج' : 'Logout'}</span>
             </button>
-            <button
-              onClick={onClose}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer"
-              aria-label="Close"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            {!standalone && (
+              <button
+                onClick={onClose}
+                className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            )}
           </div>
 
         </div>
@@ -840,10 +856,10 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     >
                       <div className="space-y-3">
                         <div className="flex items-start gap-3">
-                          <img 
-                            src={apk.icon} 
-                            alt={apk.title} 
-                            className="w-14 h-14 rounded-2xl object-cover border border-slate-700 bg-slate-800 shrink-0 shadow-md"
+                          <ApkIconRenderer
+                            iconValue={apk.icon}
+                            alt={apk.title}
+                            className="w-14 h-14 shadow-md"
                           />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-1 mb-1">
@@ -1822,7 +1838,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                       >
                         R
                       </div>
-                      <span className="font-bold text-sm">رقيب للبرمجة والتسويق</span>
+                      <span className="font-bold text-sm">متجر رقيب برو</span>
                     </div>
                     <div className="flex items-center gap-3 text-xs opacity-90">
                       <span>الرئيسية</span>
@@ -2014,7 +2030,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     value={settings.appName || ''}
                     onChange={(e) => setSettings({ ...settings, appName: e.target.value })}
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white"
-                    placeholder="رقيب للبرمجة والتسويق"
+                    placeholder="متجر رقيب برو"
                   />
                 </div>
 
@@ -2301,10 +2317,10 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 
                 <div className="flex items-center gap-3">
                   {editingApk.icon && (
-                    <img 
-                      src={editingApk.icon} 
-                      alt="Icon Preview" 
-                      className="w-14 h-14 rounded-2xl object-cover border border-slate-700 bg-slate-800 shrink-0" 
+                    <ApkIconRenderer
+                      iconValue={editingApk.icon}
+                      alt="Icon Preview"
+                      className="w-14 h-14"
                     />
                   )}
                   <div className="flex-1 space-y-2">

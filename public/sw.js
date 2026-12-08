@@ -1,9 +1,9 @@
-// Raqeeb Pro PWA Service Worker (v3 - Optimized Network-First Strategy)
-const CACHE_NAME = 'raqeeb-pwa-v3';
+// Raqeeb PWA Service Worker (v4 - Optimized Network-First Strategy)
+const CACHE_NAME = 'raqeeb-pwa-v4';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
-  '/assets/aistudio/Rqeeb_unified_icons_gold_b927d66b.png',
+  '/assets/aistudio/1796761209584_4d954da4.jpg',
   '/favicon.png',
   '/logo.png'
 ];

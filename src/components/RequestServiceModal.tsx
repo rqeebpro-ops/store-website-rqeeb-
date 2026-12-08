@@ -144,7 +144,7 @@ export const RequestServiceModal: React.FC<RequestServiceModalProps> = ({
     };
 
     const formattedMessage = isAr ? (
-      `*تأكيد اشتراك وطلب خدمة من موقع رقيب للبرمجة والتسويق*\n` +
+      `*تأكيد اشتراك وطلب خدمة من متجر رقيب برو*\n` +
       `━━━━━━━━━━━━━━━━━━━━\n` +
       `👤 *الاسم:* ${clientName || 'عميل رقيب'}\n` +
       `📱 *رقم العميل:* ${clientPhone || 'غير محدد'}\n` +
@@ -154,7 +154,7 @@ export const RequestServiceModal: React.FC<RequestServiceModalProps> = ({
       `━━━━━━━━━━━━━━━━━━━━\n` +
       `لقد أرسلت التأكيد وأنتظر تزويدي برمز التفعيل (PIN المكون من 4 أرقام) لتشغيل واستخدام التطبيق.`
     ) : (
-      `*Subscription & Service Request from Raqeeb Tech & Marketing*\n` +
+      `*Subscription & Service Request from Rqeeb Pro Store*\n` +
       `━━━━━━━━━━━━━━━━━━━━\n` +
       `👤 *Name:* ${clientName || 'Client'}\n` +
       `📱 *Client Phone:* ${clientPhone || 'Not specified'}\n` +
@@ -190,13 +190,13 @@ export const RequestServiceModal: React.FC<RequestServiceModalProps> = ({
 
   const requestPinWhatsappUrl = `https://wa.me/967${phone}?text=${encodeURIComponent(
     isAr 
-      ? `مرحباً أخي مالك رقيب، أرسلت تأكيد اشتراكي لخدمة (${selectedService}) وأريد كود التفعيل المكون من 4 أرقام لتشغيل التطبيق.`
-      : `Hello Raqeeb Owner, I submitted my subscription for (${selectedService}) and need the 4-digit PIN to unlock the app.`
+      ? `مرحباً أخي مالك متجر رقيب برو، أرسلت تأكيد اشتراكي لخدمة (${selectedService}) وأريد كود التفعيل المكون من 4 أرقام لتشغيل التطبيق.`
+      : `Hello Rqeeb Pro Store Owner, I submitted my subscription for (${selectedService}) and need the 4-digit PIN to unlock the app.`
   )}`;
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
+      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div 

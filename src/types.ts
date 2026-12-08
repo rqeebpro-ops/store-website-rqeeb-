@@ -88,6 +88,37 @@ export interface ApkItem {
   packageType: 'apk' | 'xapk';
 }
 
+export type ProductCategory =
+  | 'all'
+  | 'educational_apps'
+  | 'phones_electronics'
+  | 'accessories'
+  | 'school_supplies'
+  | 'fashion_shoes';
+
+export interface StoreProduct {
+  id: string;
+  title: string;
+  titleEn: string;
+  category: ProductCategory;
+  categoryName: string;
+  categoryNameEn: string;
+  priceYer: number;
+  priceUsd: number;
+  soldCount: string;
+  soldCountEn: string;
+  description: string;
+  descriptionEn: string;
+  imageSrc?: string;
+  artworkKey?: 'school_kit' | 'usb_backpack' | 'rqeeb_hoodie';
+  linkedApkId?: string;
+}
+
+export interface CartItem {
+  product: StoreProduct;
+  quantity: number;
+}
+
 export interface CustomerOrder {
   id: string;
   clientName: string;

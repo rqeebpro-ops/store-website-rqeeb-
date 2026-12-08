@@ -21,8 +21,6 @@ interface SocialFloatingBarProps {
   lang: Language;
   onOpenPinModal?: () => void;
   isAppUnlocked?: boolean;
-  isAdminLoggedIn?: boolean;
-  onOpenAdminDashboard?: () => void;
 }
 
 export const SocialFloatingBar: React.FC<SocialFloatingBarProps> = ({ 

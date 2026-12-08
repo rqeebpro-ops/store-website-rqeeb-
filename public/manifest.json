@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "رقيب للبرمجة والتسويق",
-  "short_name": "رقيب",
-  "description": "منصة رقيب الرائدة لخدمات البرمجة والحلول التقنية وفك الشفرات واسترجاع الحسابات والبيانات وزيادة المتابعين والتسويق الرقمي",
+  "name": "متجر رقيب برو",
+  "short_name": "متجر رقيب برو",
+  "description": "متجر رقيب برو المتكامل للتطبيقات والمنتجات وخدمات البرمجة وفك الشفرات واسترجاع الحسابات والبيانات والتسويق الرقمي",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -11,24 +11,24 @@
   "background_color": "#0A2351",
   "lang": "ar",
   "dir": "rtl",
-  "categories": ["business", "utilities", "productivity"],
+  "categories": ["business", "shopping", "utilities"],
   "icons": [
     {
-      "src": "/assets/aistudio/Rqeeb_unified_icons_gold_b927d66b.png",
+      "src": "/assets/aistudio/1796761209584_4d954da4.jpg",
       "sizes": "192x192",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "/assets/aistudio/Rqeeb_unified_icons_gold_b927d66b.png",
+      "src": "/assets/aistudio/1796761209584_4d954da4.jpg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "/assets/aistudio/Rqeeb_unified_icons_gold_b927d66b.png",
+      "src": "/assets/aistudio/1796761209584_4d954da4.jpg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "maskable"
     }
   ]
