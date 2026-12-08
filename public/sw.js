@@ -1,5 +1,5 @@
-// Raqeeb PWA Service Worker (v4 - Optimized Network-First Strategy)
-const CACHE_NAME = 'raqeeb-pwa-v4';
+// Raqeeb PWA Service Worker (v5 - Optimized Network-First Strategy)
+const CACHE_NAME = 'raqeeb-pwa-v5';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
