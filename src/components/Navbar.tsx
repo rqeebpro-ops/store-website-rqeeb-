@@ -18,13 +18,18 @@ import {
   Globe,
   Download,
   Smartphone,
-  KeyRound,
   Gamepad2,
   Search,
   ArrowRight,
   ArrowLeft,
-  Sparkles,
-  ShoppingCart
+  ShoppingCart,
+  ShoppingBag,
+  GraduationCap,
+  Store,
+  BarChart3,
+  Megaphone,
+  Award,
+  BookOpen
 } from 'lucide-react';
 import { ServiceCategory, Language } from '../types';
 import { ARTICLES_DATA } from '../data/articlesData';
@@ -32,7 +37,8 @@ import { ARTICLES_DATA_EN } from '../data/articlesDataEn';
 import { UI_TRANSLATIONS } from '../i18n/translations';
 import { APK_DOWNLOAD_URL } from './AppDownloadModal';
 import { getStoredCategories, CategoryOrderItem } from '../utils/adminStorage';
-import { OwnerSocialBar, OWNER_SOCIAL_LINKS, getSocialIconComponent } from './OwnerSocialIcons';
+import { OWNER_SOCIAL_LINKS, getSocialIconComponent } from './OwnerSocialIcons';
+import { SolutionCatalogType } from '../data/solutionTemplatesData';
 
 interface NavbarProps {
   activeCategory: ServiceCategory;
@@ -40,12 +46,13 @@ interface NavbarProps {
   onSelectArticle: (articleId: string) => void;
   onOpenOrderModal: (serviceTitle?: string) => void;
   onOpenProgrammingStore: (cat?: ServiceCategory) => void;
+  onOpenEducationalPlatforms?: () => void;
+  onOpenWebsiteTemplates?: () => void;
+  onOpenSolutionCatalog?: (type: SolutionCatalogType) => void;
   phone: string;
   lang: Language;
   onToggleLanguage: () => void;
   onOpenDownloadModal: () => void;
-  onOpenPinModal: () => void;
-  isAppUnlocked: boolean;
   categoriesList?: CategoryOrderItem[];
   appName?: string;
   appSlogan?: string;
@@ -55,16 +62,16 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
-  onSelectCategory,
   onSelectArticle,
   onOpenOrderModal,
   onOpenProgrammingStore,
+  onOpenEducationalPlatforms,
+  onOpenWebsiteTemplates,
+  onOpenSolutionCatalog,
   phone,
   lang,
   onToggleLanguage,
   onOpenDownloadModal,
-  onOpenPinModal,
-  isAppUnlocked,
   categoriesList,
   appName,
   appSlogan,
@@ -158,26 +165,20 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Guarantee / Title Badge */}
           <div className="flex items-center gap-2 overflow-hidden">
             <span className="flex items-center gap-1.5 text-blue-300 font-bold truncate">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#3B82F6] shrink-0 animate-pulse" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#3B82F6] shrink-0" />
               <span className="text-[11px] sm:text-xs truncate">{t.topRibbon}</span>
             </span>
           </div>
 
-          {/* Quick Contact & PIN Activation Button in Ribbon */}
+          {/* Quick Contact & Official Channels in Ribbon */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Owner Official Social Icons (@rqeebpro & rqeebpro.online) */}
-            <div className="hidden md:flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-950/60 border border-blue-800/40">
-              <span className="text-[10px] text-blue-300 font-semibold">{isAr ? 'حسابات المالك:' : 'Owner:'}</span>
-              <OwnerSocialBar layout="ribbon" lang={lang} />
-            </div>
-
             {/* Phone Number */}
             <div className="hidden sm:flex items-center gap-1.5 bg-blue-950/80 px-2.5 py-0.5 rounded-full border border-blue-800/40">
               <Phone className="w-3 h-3 text-[#3B82F6]" />
               <a 
                 href={`tel:${phone}`} 
                 dir="ltr"
-                className="font-mono font-bold text-white hover:text-blue-300 transition text-[11px]"
+                className="font-mono font-bold text-white hover:text-blue-300 transition text-[11px] tabular-nums"
               >
                 {phone}
               </a>
@@ -200,20 +201,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <MessageSquare className="w-3 h-3" />
               <span className="hidden xs:inline">{t.whatsapp}</span>
             </a>
-
-            {/* 4-Digit Activation PIN Quick Button */}
-            <button
-              onClick={onOpenPinModal}
-              id="navbar-pin-ribbon-btn"
-              className={`flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[10px] sm:text-[11px] font-bold transition cursor-pointer ${
-                isAppUnlocked
-                  ? 'bg-emerald-950/80 border-emerald-600/50 text-emerald-300'
-                  : 'bg-blue-900/60 hover:bg-blue-800 border-blue-600/40 text-blue-200'
-              }`}
-            >
-              <KeyRound className="w-3 h-3 text-blue-300" />
-              <span>{isAppUnlocked ? (isAr ? 'مفعل ✅' : 'Unlocked ✅') : (isAr ? 'كود التفعيل (4 أرقام)' : 'PIN (4 Digits)')}</span>
-            </button>
           </div>
 
         </div>
@@ -462,8 +449,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* =========================================================================
-          COMPREHENSIVE SIDEBAR DRAWER (WORKS ON BOTH MOBILE & DESKTOP)
-          Contains everything EXCEPT the Control Panel!
+          STOREFRONT SIDEBAR DRAWER (E-Commerce & Tech Store Navigation)
           ========================================================================= */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-[100] flex justify-end animate-in fade-in duration-200">
@@ -471,47 +457,360 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Backdrop overlay */}
           <div 
             onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm cursor-pointer"
+            className="fixed inset-0 bg-slate-950/65 backdrop-blur-xs cursor-pointer"
           />
 
-          {/* Drawer Slide-over Panel */}
-          <div 
-            className={`relative w-[85vw] max-w-md sm:max-w-lg h-full bg-[#0A2351] text-white border-l border-blue-900/50 shadow-2xl flex flex-col z-10 overflow-y-auto ${isAr ? 'text-right' : 'text-left'}`}
+          {/* Slide-over Store Drawer Panel */}
+          <aside 
+            aria-label={isAr ? 'قائمة المتجر' : 'Store Menu'}
+            className={`relative w-[88vw] max-w-md h-full bg-[#F8FAFF] text-[#0F172A] border-s border-blue-100 shadow-2xl flex flex-col z-10 overflow-hidden ${isAr ? 'text-right' : 'text-left'}`}
             dir={isAr ? 'rtl' : 'ltr'}
           >
-            {/* Drawer Header */}
-            <div className="p-4 sm:p-5 bg-[#071838] border-b border-blue-900/40 flex items-center justify-between sticky top-0 z-20">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 via-amber-200 to-amber-500 shadow-md shrink-0">
+            {/* Branded Store Header */}
+            <div 
+              className="px-5 py-4 text-white border-b border-blue-900/30 flex items-center justify-between gap-3 shrink-0"
+              style={{ backgroundColor: 'var(--header-footer-bg, #0A2351)' }}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-11 h-11 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 via-amber-200 to-amber-500 shadow-sm shrink-0">
                   <img 
                     src="/assets/aistudio/1796761209584_4d954da4.jpg" 
                     alt={appName && isAr ? appName : t.brandName}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover rounded-full bg-white"
                   />
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-white">{appName && isAr ? appName : t.brandName}</h3>
-                  <p className="text-xs text-blue-200/80">{appSlogan && isAr ? appSlogan : t.brandSub}</p>
+                <div className="min-w-0">
+                  <h3 className="text-base font-black text-white truncate">
+                    {appName && isAr ? appName : t.brandName}
+                  </h3>
+                  <p className="text-[11px] text-blue-200/85 truncate">
+                    {isAr ? 'المركز التقني والتجاري الأول في اليمن' : 'The #1 Tech & Commercial Center in Yemen'}
+                  </p>
                 </div>
               </div>
 
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={onToggleLanguage}
+                  className="px-2.5 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-blue-100 text-xs font-bold transition cursor-pointer"
+                  title={isAr ? 'تغيير اللغة' : 'Switch Language'}
+                >
+                  {lang === 'ar' ? 'EN' : 'عربي'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(false)}
+                  className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
+                  aria-label={isAr ? 'إغلاق القائمة' : 'Close sidebar'}
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Search & Shopping Cart Bar */}
+            <div className="p-4 bg-white border-b border-slate-200/80 space-y-2.5 shrink-0">
               <button
-                onClick={() => setSidebarOpen(false)}
-                className="p-2 rounded-xl bg-blue-950/80 hover:bg-blue-900 text-blue-200 hover:text-white transition cursor-pointer"
-                aria-label="Close sidebar"
+                type="button"
+                onClick={() => {
+                  setSidebarOpen(false);
+                  onOpenSearch();
+                }}
+                className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-blue-50/70 border border-slate-200 text-slate-600 hover:text-slate-900 text-xs font-semibold transition cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <span className="flex items-center gap-2 truncate">
+                  <Search className="w-4 h-4 text-[#2563EB] shrink-0" />
+                  <span className="truncate">
+                    {isAr ? 'ابحث عن منتج، تطبيق، خدمة أو قالب...' : 'Search products, apps, services, templates...'}
+                  </span>
+                </span>
+                <span className="text-[10px] font-bold text-[#2563EB] shrink-0">
+                  {isAr ? 'بحث' : 'Search'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSidebarOpen(false);
+                  onOpenCart();
+                }}
+                className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white shadow-sm transition cursor-pointer"
+              >
+                <span className="flex items-center gap-2 text-xs font-bold">
+                  <ShoppingCart className="w-4 h-4 shrink-0" />
+                  <span>{isAr ? 'سلة المشتريات والخدمات' : 'Shopping & Service Cart'}</span>
+                </span>
+                <span className="flex items-center gap-2 text-xs font-black tabular-nums">
+                  <span>{cartCount > 0 ? (isAr ? `${cartCount} عنصر • متابعة الشراء` : `${cartCount} • Checkout`) : (isAr ? 'فتح السلة' : 'Open Cart')}</span>
+                  {isAr ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+                </span>
               </button>
             </div>
 
-            {/* Drawer Body Content */}
-            <div className="p-4 sm:p-6 space-y-6 flex-1">
-              
-              {/* Quick Action Buttons Card */}
-              <div className="p-4 rounded-2xl bg-[#0e2c66] border border-blue-800/50 space-y-3">
-                <div className="text-xs font-bold text-blue-200 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#3B82F6]" />
-                  <span>{isAr ? 'إجراءات سريعة ومباشرة' : 'Quick Actions'}</span>
+            {/* Scrollable Store Directory */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+
+              {/* Section 1: Store Departments & Solutions */}
+              <div className="space-y-2">
+                <div className="px-1 text-xs font-bold text-slate-500">
+                  {isAr ? 'أقسام المتجر والمنصات' : 'Store Departments & Solutions'}
+                </div>
+
+                <div className="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 overflow-hidden shadow-2xs">
+                  <a
+                    href="#store-products-header"
+                    onClick={() => setSidebarOpen(false)}
+                    className="flex items-center justify-between px-4 py-3 hover:bg-blue-50/70 transition text-xs sm:text-sm font-bold text-slate-900"
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] flex items-center justify-center shrink-0">
+                        <ShoppingBag className="w-4 h-4" />
+                      </span>
+                      <span>{isAr ? 'متجر المنتجات والإلكترونيات' : 'Products & Electronics Store'}</span>
+                    </span>
+                    {isAr ? <ArrowLeft className="w-4 h-4 text-slate-400" /> : <ArrowRight className="w-4 h-4 text-slate-400" />}
+                  </a>
+
+                  <a
+                    href="#store-apk-grid"
+                    onClick={() => setSidebarOpen(false)}
+                    className="flex items-center justify-between px-4 py-3 hover:bg-blue-50/70 transition text-xs sm:text-sm font-bold text-slate-900"
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <Gamepad2 className="w-4 h-4" />
+                      </span>
+                      <span>{isAr ? 'تطبيقات وألعاب الأندرويد (APK)' : 'Android Apps & Games (APK)'}</span>
+                    </span>
+                    {isAr ? <ArrowLeft className="w-4 h-4 text-slate-400" /> : <ArrowRight className="w-4 h-4 text-slate-400" />}
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSidebarOpen(false);
+                      onOpenProgrammingStore('all');
+                    }}
+                    className="w-full flex items-center justify-between px-4 py-3 hover:bg-blue-50/70 transition text-xs sm:text-sm font-bold text-slate-900 cursor-pointer"
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                        <Code className="w-4 h-4" />
+                      </span>
+                      <span>{t.programmingStore}</span>
+                    </span>
+                    {isAr ? <ArrowLeft className="w-4 h-4 text-slate-400" /> : <ArrowRight className="w-4 h-4 text-slate-400" />}
+                  </button>
+
+                  {onOpenEducationalPlatforms && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSidebarOpen(false);
+                        onOpenEducationalPlatforms();
+                      }}
+                      className="w-full flex items-center justify-between px-4 py-3 hover:bg-blue-50/70 transition text-xs sm:text-sm font-bold text-slate-900 cursor-pointer"
+                    >
+                      <span className="flex items-center gap-3">
+                        <span className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                          <GraduationCap className="w-4 h-4" />
+                        </span>
+                        <span>{isAr ? 'المنصات التعليمية والنماذج الجاهزة' : 'Educational Platforms & Models'}</span>
+                      </span>
+                      {isAr ? <ArrowLeft className="w-4 h-4 text-slate-400" /> : <ArrowRight className="w-4 h-4 text-slate-400" />}
+                    </button>
+                  )}
+
+                  {onOpenWebsiteTemplates && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSidebarOpen(false);
+                        onOpenWebsiteTemplates();
+                      }}
+                      className="w-full flex items-center justify-between px-4 py-3 hover:bg-blue-50/70 transition text-xs sm:text-sm font-bold text-slate-900 cursor-pointer"
+                    >
+                      <span className="flex items-center gap-3">
+                        <span className="w-8 h-8 rounded-lg bg-cyan-50 text-cyan-700 flex items-center justify-center shrink-0">
+                          <Globe className="w-4 h-4" />
+                        </span>
+                        <span>{isAr ? 'قوالب مواقع ويب جاهزة' : 'Ready Website Templates'}</span>
+                      </span>
+                      {isAr ? <ArrowLeft className="w-4 h-4 text-slate-400" /> : <ArrowRight className="w-4 h-4 text-slate-400" />}
+                    </button>
+                  )}
+
+                  {onOpenSolutionCatalog && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSidebarOpen(false);
+                          onOpenSolutionCatalog('ecommerce');
+                        }}
+                        className="w-full flex items-center justify-between px-4 py-3 hover:bg-blue-50/70 transition text-xs sm:text-sm font-bold text-slate-900 cursor-pointer"
+                      >
+                        <span className="flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+                            <Store className="w-4 h-4" />
+                          </span>
+                          <span>{isAr ? 'نماذج المتاجر الإلكترونية' : 'E-Commerce Templates'}</span>
+                        </span>
+                        {isAr ? <ArrowLeft className="w-4 h-4 text-slate-400" /> : <ArrowRight className="w-4 h-4 text-slate-400" />}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSidebarOpen(false);
+                          onOpenSolutionCatalog('erp');
+                        }}
+                        className="w-full flex items-center justify-between px-4 py-3 hover:bg-blue-50/70 transition text-xs sm:text-sm font-bold text-slate-900 cursor-pointer"
+                      >
+                        <span className="flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                            <BarChart3 className="w-4 h-4" />
+                          </span>
+                          <span>{isAr ? 'الأنظمة الإدارية والمحاسبية' : 'ERP & Accounting Systems'}</span>
+                        </span>
+                        {isAr ? <ArrowLeft className="w-4 h-4 text-slate-400" /> : <ArrowRight className="w-4 h-4 text-slate-400" />}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSidebarOpen(false);
+                          onOpenSolutionCatalog('marketing');
+                        }}
+                        className="w-full flex items-center justify-between px-4 py-3 hover:bg-blue-50/70 transition text-xs sm:text-sm font-bold text-slate-900 cursor-pointer"
+                      >
+                        <span className="flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                            <Megaphone className="w-4 h-4" />
+                          </span>
+                          <span>{isAr ? 'التسويق الرقمي وإدارة الحملات' : 'Digital Marketing & Ads'}</span>
+                        </span>
+                        {isAr ? <ArrowLeft className="w-4 h-4 text-slate-400" /> : <ArrowRight className="w-4 h-4 text-slate-400" />}
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Section 2: Technical Service Categories */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between px-1 text-xs font-bold text-slate-500">
+                  <span>{isAr ? 'تصنيفات الخدمات التقنية' : 'Technical Service Categories'}</span>
+                  <span className="tabular-nums">{categories.length}</span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {categories.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setSidebarOpen(false);
+                        onOpenProgrammingStore(cat.id);
+                      }}
+                      className={`p-2.5 rounded-xl bg-white hover:bg-blue-50 text-slate-800 flex items-center justify-between gap-2 border border-slate-200 hover:border-blue-300 transition cursor-pointer text-xs font-bold shadow-2xs ${isAr ? 'text-right' : 'text-left'}`}
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        {getCategoryIcon(cat.id)}
+                        <span className="truncate">{cat.name}</span>
+                      </span>
+                      <span className="text-[11px] text-[#2563EB] font-bold tabular-nums shrink-0">
+                        {cat.count}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Section 3: Site Navigation Links */}
+              <div className="grid grid-cols-3 gap-2">
+                <a
+                  href="#home"
+                  onClick={() => setSidebarOpen(false)}
+                  className="py-2.5 px-2 rounded-xl bg-white border border-slate-200 hover:border-blue-300 text-slate-700 hover:text-[#2563EB] text-[11px] font-bold text-center transition"
+                >
+                  {t.home}
+                </a>
+                <a
+                  href="#process-section"
+                  onClick={() => setSidebarOpen(false)}
+                  className="py-2.5 px-2 rounded-xl bg-white border border-slate-200 hover:border-blue-300 text-slate-700 hover:text-[#2563EB] text-[11px] font-bold text-center transition flex items-center justify-center gap-1"
+                >
+                  <Award className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{t.howWeWork}</span>
+                </a>
+                <a
+                  href="#articles-section"
+                  onClick={() => setSidebarOpen(false)}
+                  className="py-2.5 px-2 rounded-xl bg-white border border-slate-200 hover:border-blue-300 text-slate-700 hover:text-[#2563EB] text-[11px] font-bold text-center transition flex items-center justify-center gap-1"
+                >
+                  <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{isAr ? 'المقالات' : 'Guides'}</span>
+                </a>
+              </div>
+
+              {/* Section 4: Official Android App Compact Banner */}
+              <div className="p-3.5 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center shrink-0">
+                    <Smartphone className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-slate-900 truncate">
+                      {isAr ? 'تطبيق متجر رقيب للأندرويد' : 'Rqeeb Store Android App'}
+                    </div>
+                    <div className="text-[11px] text-slate-500">
+                      {isAr ? 'تصفح وطلب أسرع من جوالك' : 'Fast mobile store access'}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <a
+                    href={APK_DOWNLOAD_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setSidebarOpen(false)}
+                    className="px-3 py-2 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-white text-xs font-bold inline-flex items-center gap-1 transition"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>APK</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSidebarOpen(false);
+                      onOpenDownloadModal();
+                    }}
+                    className="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+                  >
+                    QR
+                  </button>
+                </div>
+              </div>
+
+              {/* Section 5: Direct Contact & Social Channels */}
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-slate-800">
+                    {isAr ? 'خدمة العملاء والتواصل المباشر' : 'Customer Support & Direct Contact'}
+                  </span>
+                  <a
+                    href="https://www.rqeebpro.online"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    dir="ltr"
+                    className="font-mono font-bold text-[#2563EB] hover:underline text-[11px]"
+                  >
+                    www.rqeebpro.online
+                  </a>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
@@ -519,32 +818,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                     type="button"
                     onClick={() => {
                       setSidebarOpen(false);
-                      onOpenSearch();
-                    }}
-                    className="py-2.5 px-3 rounded-xl bg-blue-950/80 hover:bg-blue-900 border border-blue-700/50 text-cyan-200 text-xs font-bold text-center shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <Search className="w-3.5 h-3.5" />
-                    <span>{isAr ? 'البحث الشامل' : 'Search All'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSidebarOpen(false);
-                      onOpenCart();
-                    }}
-                    className="py-2.5 px-3 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold text-center shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <ShoppingCart className="w-3.5 h-3.5" />
-                    <span>{isAr ? `السلة (${cartCount})` : `Cart (${cartCount})`}</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setSidebarOpen(false);
                       onOpenOrderModal();
                     }}
-                    className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#1E40AF] text-white text-xs font-bold text-center shadow-md cursor-pointer"
+                    className="py-2.5 px-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold text-center transition cursor-pointer"
                   >
                     {t.requestService}
                   </button>
@@ -553,233 +829,40 @@ export const Navbar: React.FC<NavbarProps> = ({
                     href={`https://wa.me/967${phone}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="py-2.5 px-3 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-white text-xs font-bold text-center shadow-md flex items-center justify-center gap-1.5"
+                    className="py-2.5 px-3 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-white text-xs font-bold text-center flex items-center justify-center gap-1.5 transition"
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
                     <span>{t.whatsapp}</span>
                   </a>
                 </div>
-              </div>
 
-              {/* Owner Official Social Channels (@rqeebpro & rqeebpro.online) */}
-              <div className="p-4 rounded-2xl bg-[#0e2c66] border border-blue-800/50 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse"></span>
-                    <span>{isAr ? 'حسابات وموقع المالك الرسمي' : 'Official Owner Channels'}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                  <div className="flex items-center gap-2 text-slate-700 font-mono font-bold tabular-nums" dir="ltr">
+                    <Phone className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <a href={`tel:${phone}`} className="hover:text-[#2563EB]">{phone}</a>
+                    <span className="text-slate-300">/</span>
+                    <a href="tel:785500075" className="hover:text-[#2563EB]">785500075</a>
                   </div>
-                  <span className="text-[10px] text-blue-300 font-mono font-bold">@rqeebpro</span>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {OWNER_SOCIAL_LINKS.map(item => (
-                    <a
-                      key={item.id}
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 p-2 rounded-xl bg-[#0A2351] hover:bg-blue-900/80 border border-blue-800/50 text-white transition text-xs font-bold"
-                    >
-                      <span 
-                        className="w-6 h-6 rounded-lg flex items-center justify-center text-white shrink-0 shadow-xs"
+                  <div className="flex items-center gap-1.5">
+                    {OWNER_SOCIAL_LINKS.map((item) => (
+                      <a
+                        key={item.id}
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={isAr ? item.name : item.nameEn}
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-white hover:opacity-90 transition"
                         style={{ backgroundColor: item.badgeColor }}
                       >
                         {getSocialIconComponent(item.id, 'w-3.5 h-3.5 text-white')}
-                      </span>
-                      <div className="min-w-0">
-                        <span className="block truncate text-[11px]">{isAr ? item.name : item.nameEn}</span>
-                        <span className="block truncate text-[9px] text-blue-300 font-mono" dir="ltr">
-                          {item.id === 'website' ? item.username : `@${item.username}`}
-                        </span>
-                      </div>
-                    </a>
-                  ))}
-                </div>
-              </div>
-
-              {/* Official Raqeeb Android APK App Card */}
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-950/80 via-[#0e2c66] to-[#0A2351] border border-emerald-600/40 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-[#22C55E] flex items-center justify-center text-white font-bold">
-                      <Smartphone className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-white">{isAr ? 'تطبيق رقيب الرسمي للأندرويد' : 'Official Raqeeb Android App'}</div>
-                      <div className="text-[10px] text-emerald-300 font-mono font-bold">APK Version v2.2</div>
-                    </div>
-                  </div>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-900/90 text-emerald-200 border border-emerald-700/50 font-bold">
-                    MediaFire
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <a
-                    href={APK_DOWNLOAD_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setSidebarOpen(false)}
-                    className="flex-1 py-2.5 px-3 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-white text-xs font-bold text-center shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>{isAr ? 'تحميل مباشر APK' : 'Download APK'}</span>
-                  </a>
-                  <button
-                    onClick={() => {
-                      setSidebarOpen(false);
-                      onOpenDownloadModal();
-                    }}
-                    className="py-2.5 px-3 rounded-xl bg-blue-950 hover:bg-blue-900 text-blue-200 text-xs font-bold border border-blue-700/50 cursor-pointer"
-                  >
-                    {isAr ? 'الباركود' : 'QR Code'}
-                  </button>
-                </div>
-              </div>
-
-              {/* 4-Digit Activation PIN Status & Action */}
-              <div className="p-4 rounded-2xl bg-[#0e2c66] border border-blue-800/50 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-xl bg-blue-950 text-[#3B82F6]">
-                    <KeyRound className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-white">
-                      {isAr ? 'كود التفعيل السري (PIN)' : 'Secret Activation PIN'}
-                    </div>
-                    <div className="text-[11px] text-blue-200/80">
-                      {isAppUnlocked ? (isAr ? 'الحالة: مفعل ومرخص بالكامل ✅' : 'Status: Unlocked & Verified') : (isAr ? 'الحالة: يتطلب إدخال رمز 4 أرقام' : 'Status: Requires 4-Digit PIN')}
-                    </div>
+                      </a>
+                    ))}
                   </div>
                 </div>
-
-                <button
-                  onClick={() => {
-                    setSidebarOpen(false);
-                    onOpenPinModal();
-                  }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${
-                    isAppUnlocked
-                      ? 'bg-emerald-950 text-emerald-300 border border-emerald-700'
-                      : 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-sm'
-                  }`}
-                >
-                  {isAppUnlocked ? (isAr ? 'تأكيد الرمز' : 'View') : (isAr ? 'إدخال الرمز' : 'Enter PIN')}
-                </button>
-              </div>
-
-              {/* Navigation Links */}
-              <div className="space-y-1">
-                <div className="text-xs font-bold text-blue-300 px-2 py-1">
-                  {isAr ? 'أقسام وصفحات الموقع' : 'Main Pages & Sections'}
-                </div>
-
-                <a
-                  href="#home"
-                  onClick={() => setSidebarOpen(false)}
-                  className="flex items-center justify-between p-3 rounded-xl hover:bg-[#0e2c66] transition text-sm font-bold text-white"
-                >
-                  <span>{t.home}</span>
-                  {isAr ? <ArrowLeft className="w-4 h-4 text-blue-300" /> : <ArrowRight className="w-4 h-4 text-blue-300" />}
-                </a>
-
-                <a
-                  href="#apk-store-section"
-                  onClick={() => setSidebarOpen(false)}
-                  className="flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-blue-900/60 to-indigo-900/60 border border-blue-700/50 hover:bg-blue-800 transition text-sm font-bold text-white"
-                >
-                  <div className="flex items-center gap-2">
-                    <Gamepad2 className="w-4 h-4 text-[#3B82F6]" />
-                    <span>{isAr ? 'متجر تطبيقات وألعاب APK' : 'APK Apps & Games Store'}</span>
-                  </div>
-                  <span className="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full font-bold">APK</span>
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSidebarOpen(false);
-                    onOpenProgrammingStore('all');
-                  }}
-                  className="w-full flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-cyan-900/60 to-blue-900/60 border border-cyan-500/40 hover:bg-blue-800 transition text-sm font-bold text-white cursor-pointer"
-                >
-                  <div className="flex items-center gap-2">
-                    <Code className="w-4 h-4 text-cyan-300" />
-                    <span>{t.programmingStore}</span>
-                  </div>
-                  {isAr ? <ArrowLeft className="w-4 h-4 text-cyan-300" /> : <ArrowRight className="w-4 h-4 text-cyan-300" />}
-                </button>
-
-                <a
-                  href="#process-section"
-                  onClick={() => setSidebarOpen(false)}
-                  className="flex items-center justify-between p-3 rounded-xl hover:bg-[#0e2c66] transition text-sm font-bold text-white"
-                >
-                  <span>{t.howWeWork}</span>
-                  {isAr ? <ArrowLeft className="w-4 h-4 text-blue-300" /> : <ArrowRight className="w-4 h-4 text-blue-300" />}
-                </a>
-
-                <a
-                  href="#articles-section"
-                  onClick={() => setSidebarOpen(false)}
-                  className="flex items-center justify-between p-3 rounded-xl hover:bg-[#0e2c66] transition text-sm font-bold text-white"
-                >
-                  <span>{t.articlesAndGuides}</span>
-                  {isAr ? <ArrowLeft className="w-4 h-4 text-blue-300" /> : <ArrowRight className="w-4 h-4 text-blue-300" />}
-                </a>
-
-                <a
-                  href="#contact-section"
-                  onClick={() => setSidebarOpen(false)}
-                  className="flex items-center justify-between p-3 rounded-xl hover:bg-[#0e2c66] transition text-sm font-bold text-white"
-                >
-                  <span>{t.contactUs}</span>
-                  {isAr ? <ArrowLeft className="w-4 h-4 text-blue-300" /> : <ArrowRight className="w-4 h-4 text-blue-300" />}
-                </a>
-              </div>
-
-              {/* Dynamic Categories Grid in the Owner's Custom Order -> Opens Programming Store! */}
-              <div className="p-4 rounded-2xl bg-[#0e2c66] border border-blue-800/50 space-y-3">
-                <div className="text-xs font-bold text-blue-200 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <Layers className="w-4 h-4 text-[#3B82F6]" />
-                    <span>{t.programmingStore}:</span>
-                  </div>
-                  <span className="text-[11px] text-blue-300">({categories.length})</span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  {categories.map((cat) => (
-                    <button
-                      key={cat.id}
-                      onClick={() => {
-                        setSidebarOpen(false);
-                        onOpenProgrammingStore(cat.id);
-                      }}
-                      className={`p-2.5 rounded-xl bg-[#0A2351] hover:bg-blue-900/80 text-white flex items-center justify-between border border-blue-800/50 transition cursor-pointer text-xs font-semibold ${isAr ? 'text-right' : 'text-left'}`}
-                    >
-                      <span className="truncate">{cat.name}</span>
-                      <span className="text-[10px] text-blue-300 font-mono font-bold shrink-0 ml-1">
-                        ({cat.count})
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Direct Tel Card at bottom of drawer */}
-              <div className="pt-2 pb-6">
-                <a
-                  href={`tel:${phone}`}
-                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-900 to-indigo-950 border border-blue-700/60 text-white font-bold text-center text-sm flex items-center justify-center gap-2 shadow-lg"
-                >
-                  <Phone className="w-4 h-4 text-[#3B82F6]" />
-                  <span>{t.callDirectWithNum} <strong dir="ltr" className="font-mono">{phone}</strong></span>
-                </a>
               </div>
 
             </div>
-
-          </div>
+          </aside>
 
         </div>
       )}

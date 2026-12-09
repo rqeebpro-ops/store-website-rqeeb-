@@ -277,12 +277,13 @@ export default function App() {
         onSelectArticle={handleSelectArticleFromNav}
         onOpenOrderModal={handleOpenOrderModal}
         onOpenProgrammingStore={openProgrammingStore}
+        onOpenEducationalPlatforms={() => setIsEducationalPlatformsOpen(true)}
+        onOpenWebsiteTemplates={() => setIsWebsiteTemplatesOpen(true)}
+        onOpenSolutionCatalog={(type) => setActiveSolutionCatalog(type)}
         phone={PHONE_NUMBER}
         lang={lang}
         onToggleLanguage={toggleLanguage}
         onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
-        onOpenPinModal={() => setIsPinModalOpen(true)}
-        isAppUnlocked={isAppUnlocked}
         categoriesList={categoriesList}
         appName={settings.appName}
         appSlogan={settings.appSlogan}
