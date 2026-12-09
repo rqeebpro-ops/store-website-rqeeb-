@@ -39,7 +39,8 @@ import {
   ArrowUpToLine,
   ArrowDownToLine,
   Sliders,
-  Type
+  Type,
+  Megaphone
 } from 'lucide-react';
 import { 
   ArticleItem, 
@@ -102,6 +103,7 @@ import {
   setAdminSession
 } from '../utils/adminStorage';
 import { ApkIconRenderer } from './ProductCustomArtwork';
+import { MarketingPromoStudio } from './MarketingPromoStudio';
 
 interface AdminDashboardModalProps {
   isOpen: boolean;
@@ -121,7 +123,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   const isAr = lang === 'ar';
 
   // Active top navigation tab
-  const [activeTab, setActiveTab] = useState<'apks' | 'categories' | 'services' | 'articles' | 'theme' | 'orders' | 'settings' | 'backup'>('apks');
+  const [activeTab, setActiveTab] = useState<'apks' | 'categories' | 'services' | 'articles' | 'promo' | 'theme' | 'orders' | 'settings' | 'backup'>('apks');
 
   // Loaded data lists
   const [apksList, setApksList] = useState<ApkItem[]>([]);
@@ -754,6 +756,18 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
             <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-900/80 border border-slate-700">
               {servicesList.length}
             </span>
+          </button>
+
+          <button
+            onClick={() => { setActiveTab('promo'); setSearchQuery(''); }}
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0 cursor-pointer ${
+              activeTab === 'promo'
+                ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white shadow-md shadow-amber-900/40'
+                : 'text-amber-300/90 hover:text-white hover:bg-slate-900 border border-amber-500/20'
+            }`}
+          >
+            <Megaphone className="w-4 h-4" />
+            <span>{isAr ? 'الترويج والإعلانات الممولة' : 'Promo & Ad Studio'}</span>
           </button>
 
           <button
@@ -2199,6 +2213,19 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
               </div>
             </div>
+          )}
+
+          {/* =================================================================
+              TAB: PROMO & SOCIAL MEDIA AD STUDIO
+              ================================================================= */}
+          {activeTab === 'promo' && (
+            <MarketingPromoStudio
+              lang={lang}
+              servicesList={servicesList}
+              apksList={apksList}
+              ownerPhone={settings.ownerPhone || '785502919'}
+              onShowToast={showToast}
+            />
           )}
 
         </div>
