@@ -72,16 +72,24 @@ export const Footer: React.FC<FooterProps> = ({
             </p>
 
             <div className="pt-2">
-              <div className="text-xs text-blue-200 mb-1 font-semibold">
-                {isAr ? 'للتواصل المباشر والاستفسارات:' : 'Direct Contact & Inquiries:'}
+              <div className="text-xs text-blue-200 mb-1.5 font-semibold">
+                {isAr ? 'أرقام التواصل المباشر والاستفسارات:' : 'Direct Contact & Inquiries:'}
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <a
                   href={`tel:${phone}`}
                   dir="ltr"
-                  className="text-lg font-black font-mono text-white hover:text-blue-300"
+                  className="text-base sm:text-lg font-black font-mono text-white hover:text-blue-300 tabular-nums"
                 >
                   {phone}
+                </a>
+                <span className="text-blue-400">|</span>
+                <a
+                  href="tel:785500075"
+                  dir="ltr"
+                  className="text-base sm:text-lg font-black font-mono text-white hover:text-blue-300 tabular-nums"
+                >
+                  785500075
                 </a>
                 <span className="text-blue-400">|</span>
                 <a
@@ -276,19 +284,45 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* Bottom copyright and legal */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-blue-200/70">
-          <div>
-            {isAr 
-              ? `جميع الحقوق محفوظة © ${new Date().getFullYear()} - متجر رقيب برو.`
-              : `All Rights Reserved © ${new Date().getFullYear()} - Rqeeb Pro Store.`
-            }
+        <div className="pt-8 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-blue-200/85">
+          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 text-center lg:text-start">
+            <span>
+              {isAr
+                ? `جميع حقوق الملكية لدى شركة رقيب برو للبرمجة والتسويق الرقمي © ${new Date().getFullYear()}`
+                : `All Ownership Rights Reserved to Rqeeb Pro Programming & Digital Marketing © ${new Date().getFullYear()}`}
+            </span>
+            <span aria-hidden="true" className="text-blue-400">•</span>
+            <a
+              href="https://www.rqeebpro.online"
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              className="font-mono font-bold text-amber-300 hover:text-white underline underline-offset-4 transition"
+            >
+              www.rqeebpro.online
+            </a>
           </div>
-          <div className="flex items-center gap-4">
-            <span>{isAr ? 'سرية تامة 100%' : '100% Confidential'}</span>
-            <span>•</span>
-            <span>{isAr ? 'رقم الاتصال: ' : 'Direct Tel: '}{phone}</span>
-            <span>•</span>
-            <span className="text-blue-100">
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <span className="font-semibold text-blue-200">
+              {isAr ? 'أرقام التواصل:' : 'Contact Numbers:'}
+            </span>
+            <a
+              href={`tel:${phone}`}
+              dir="ltr"
+              className="font-mono font-bold text-white hover:text-blue-300 tabular-nums"
+            >
+              {phone}
+            </a>
+            <span aria-hidden="true" className="text-blue-400">-</span>
+            <a
+              href="tel:785500075"
+              dir="ltr"
+              className="font-mono font-bold text-white hover:text-blue-300 tabular-nums"
+            >
+              785500075
+            </a>
+            <span aria-hidden="true" className="text-blue-400 hidden sm:inline">•</span>
+            <span className="text-blue-100 hidden sm:inline">
               {isAr ? 'صُنع بحرفية وأمان تقني' : 'Engineered with Precision & Security'}
             </span>
           </div>

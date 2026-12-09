@@ -19,7 +19,9 @@ import {
   Shield,
   ArrowLeft,
   ArrowRight,
-  Send
+  Send,
+  ShoppingCart,
+  Check
 } from 'lucide-react';
 import { ServiceItem, Language } from '../types';
 import { UI_TRANSLATIONS } from '../i18n/translations';
@@ -28,6 +30,7 @@ interface ServiceCardProps {
   service: ServiceItem;
   onViewDetails: (service: ServiceItem) => void;
   onOrderNow: (service: ServiceItem) => void;
+  onAddToCart?: (service: ServiceItem) => void;
   lang: Language;
 }
 
@@ -35,10 +38,19 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
   service,
   onViewDetails,
   onOrderNow,
+  onAddToCart,
   lang
 }) => {
   const t = UI_TRANSLATIONS[lang];
   const isAr = lang === 'ar';
+  const [justAdded, setJustAdded] = React.useState(false);
+
+  const handleCartClick = () => {
+    if (!onAddToCart) return;
+    onAddToCart(service);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1200);
+  };
 
   const getIcon = (iconName: string) => {
     switch (iconName) {
@@ -115,33 +127,39 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
         </ul>
       </div>
 
-      {/* Buttons - Royal Blue gradient button + Small Green Android button beside it */}
+      {/* Buttons - Details + Add to Cart + Order Now */}
       <div className="pt-2 flex items-center gap-2">
         <button
           onClick={() => onViewDetails(service)}
-          className="flex-1 flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-[#F8FAFF] hover:bg-blue-50 text-[#0F172A] border border-[#DBEAFE] text-xs font-bold transition cursor-pointer min-h-[42px]"
+          className="flex-1 flex items-center justify-center gap-1 px-2.5 py-2.5 rounded-xl bg-[#F8FAFF] hover:bg-blue-50 text-[#0F172A] border border-[#DBEAFE] text-xs font-bold transition cursor-pointer min-h-[42px]"
           title={isAr ? 'عرض كامل تفاصيل الخدمة والخطوات' : 'View Service Details'}
         >
           <span>{t.serviceDetails}</span>
           {lang === 'ar' ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
         </button>
 
+        {onAddToCart && (
+          <button
+            type="button"
+            onClick={handleCartClick}
+            className={`px-3 h-[42px] shrink-0 rounded-xl flex items-center justify-center gap-1 text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer ${
+              justAdded
+                ? 'bg-emerald-600 text-white'
+                : 'bg-[#4F46E5] hover:bg-[#4338CA] text-white'
+            }`}
+            title={isAr ? 'أضف الخدمة إلى السلة لمتابعة الشراء' : 'Add service to cart'}
+          >
+            {justAdded ? <Check className="w-4 h-4" /> : <ShoppingCart className="w-4 h-4" />}
+            <span className="hidden xs:inline">{justAdded ? (isAr ? 'أُضيفت' : 'Added') : (isAr ? 'للسلة' : 'Cart')}</span>
+          </button>
+        )}
+
         <button
           onClick={() => onOrderNow(service)}
-          className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#1E40AF] text-white text-xs font-bold shadow-md shadow-blue-500/20 transition active:scale-95 cursor-pointer min-h-[42px]"
+          className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#1E40AF] text-white text-xs font-bold shadow-md shadow-blue-500/20 transition active:scale-95 cursor-pointer min-h-[42px]"
         >
           <Send className="w-3.5 h-3.5" />
           <span>{t.orderService}</span>
-        </button>
-
-        {/* Small Green Android Badge/Button beside Service Button */}
-        <button
-          onClick={() => onOrderNow(service)}
-          className="w-10 h-[42px] shrink-0 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-white flex items-center justify-center shadow-md shadow-emerald-500/20 transition active:scale-95 cursor-pointer"
-          title={isAr ? 'طلب الخدمة لهواتف الأندرويد' : 'Order for Android'}
-          aria-label="Android service request"
-        >
-          <Smartphone className="w-4 h-4 text-white" />
         </button>
       </div>
 

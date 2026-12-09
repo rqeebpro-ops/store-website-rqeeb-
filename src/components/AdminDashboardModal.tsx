@@ -2069,7 +2069,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     value={settings.heroBadgeText || ''}
                     onChange={(e) => setSettings({ ...settings, heroBadgeText: e.target.value })}
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-cyan-300"
-                    placeholder="المركز البرمجي والتقني الأول في اليمن"
+                    placeholder="المركز التقني والتجاري الأول في اليمن"
                   />
                 </div>
 

@@ -23,7 +23,8 @@ import {
   Search,
   ArrowRight,
   ArrowLeft,
-  Sparkles
+  Sparkles,
+  ShoppingCart
 } from 'lucide-react';
 import { ServiceCategory, Language } from '../types';
 import { ARTICLES_DATA } from '../data/articlesData';
@@ -48,6 +49,9 @@ interface NavbarProps {
   categoriesList?: CategoryOrderItem[];
   appName?: string;
   appSlogan?: string;
+  onOpenSearch: () => void;
+  onOpenCart: () => void;
+  cartCount: number;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -63,7 +67,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   isAppUnlocked,
   categoriesList,
   appName,
-  appSlogan
+  appSlogan,
+  onOpenSearch,
+  onOpenCart,
+  cartCount
 }) => {
   const t = UI_TRANSLATIONS[lang];
   const isAr = lang === 'ar';
@@ -217,7 +224,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center justify-between h-16 sm:h-20">
           
           {/* Brand Logo */}
-          <div className="relative flex items-center gap-2 sm:gap-3 min-w-0 shrink max-w-[200px] xs:max-w-[260px] sm:max-w-none">
+          <div className="relative flex items-center gap-2 sm:gap-3 min-w-0 shrink max-w-[140px] xs:max-w-[200px] sm:max-w-none">
             <button
               onClick={handleLogoClick}
               type="button"
@@ -376,9 +383,37 @@ export const Navbar: React.FC<NavbarProps> = ({
             </a>
           </nav>
 
-          {/* Right Header Controls (Sidebar Drawer Toggle + Language + Download APK) */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 z-20">
+          {/* Right Header Controls (Search + Cart + Sidebar Drawer Toggle + Language + Download APK) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 z-20">
             
+            {/* GLOBAL SEARCH ICON BUTTON */}
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-950/80 hover:bg-blue-900 text-cyan-200 hover:text-white border border-blue-700/50 transition cursor-pointer active:scale-95 shrink-0"
+              title={isAr ? 'البحث عن أي منتج أو خدمة أو تطبيق' : 'Search anything'}
+              aria-label={isAr ? 'بحث شامل' : 'Global search'}
+            >
+              <Search className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+
+            {/* UNIFIED CART ICON BUTTON */}
+            <button
+              type="button"
+              onClick={onOpenCart}
+              className="relative flex items-center justify-center gap-1.5 px-2.5 h-10 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white border border-indigo-400/50 text-xs font-bold transition cursor-pointer shadow-md active:scale-95 shrink-0"
+              title={isAr ? 'سلة المشتريات والخدمات — متابعة الشراء' : 'Cart & Continue Purchase'}
+              aria-label={isAr ? 'سلة المشتريات' : 'Shopping Cart'}
+            >
+              <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" />
+              <span className="hidden xl:inline">{isAr ? 'السلة' : 'Cart'}</span>
+              {cartCount > 0 && (
+                <span className="min-w-5 h-5 px-1 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-black inline-flex items-center justify-center tabular-nums">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+
             {/* UNIFIED SIDEBAR TOGGLE BUTTON: ALWAYS PROMINENT ON MOBILE & DESKTOP! */}
             <button
               onClick={() => setSidebarOpen(true)}
@@ -480,6 +515,30 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSidebarOpen(false);
+                      onOpenSearch();
+                    }}
+                    className="py-2.5 px-3 rounded-xl bg-blue-950/80 hover:bg-blue-900 border border-blue-700/50 text-cyan-200 text-xs font-bold text-center shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Search className="w-3.5 h-3.5" />
+                    <span>{isAr ? 'البحث الشامل' : 'Search All'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSidebarOpen(false);
+                      onOpenCart();
+                    }}
+                    className="py-2.5 px-3 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold text-center shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <ShoppingCart className="w-3.5 h-3.5" />
+                    <span>{isAr ? `السلة (${cartCount})` : `Cart (${cartCount})`}</span>
+                  </button>
+
                   <button
                     onClick={() => {
                       setSidebarOpen(false);

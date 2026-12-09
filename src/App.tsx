@@ -7,6 +7,10 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ProgrammingStoreModal } from './components/ProgrammingStoreModal';
+import { EducationalPlatformsModal } from './components/EducationalPlatformsModal';
+import { WebsiteTemplatesModal } from './components/WebsiteTemplatesModal';
+import { SolutionTemplatesModal } from './components/SolutionTemplatesModal';
+import { SolutionCatalogType } from './data/solutionTemplatesData';
 import { ServiceDetailsModal } from './components/ServiceDetailsModal';
 import { RequestServiceModal } from './components/RequestServiceModal';
 import { AppDownloadModal } from './components/AppDownloadModal';
@@ -23,9 +27,12 @@ import { ProgrammingHighlightsSection } from './components/ProgrammingHighlights
 import { Footer } from './components/Footer';
 import { SocialFloatingBar } from './components/SocialFloatingBar';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { GlobalSearchModal } from './components/GlobalSearchModal';
+import { StoreCartDrawer } from './components/StoreCartDrawer';
 import { ARTICLES_DATA_EN } from './data/articlesDataEn';
-import { ServiceCategory, ServiceItem, Language } from './types';
+import { ServiceCategory, ServiceItem, Language, CartItem, StoreProduct } from './types';
 import { checkIsAppUnlocked } from './utils/securityConfig';
+import { ShoppingCart, CheckCircle2 } from 'lucide-react';
 import { 
   isAdminAuthenticated, 
   setAdminSession,
@@ -33,9 +40,12 @@ import {
   getStoredArticles, 
   getStoredSettings,
   getStoredCategories,
+  getStoredApks,
   getStoredTheme,
   applyThemeToDocument
 } from './utils/adminStorage';
+
+const CART_STORAGE_KEY = 'raqeeb_store_cart_v1';
 
 export default function App() {
   const [dataVersion, setDataVersion] = useState<number>(0);
@@ -80,6 +90,9 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState<ServiceCategory>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isProgrammingStoreOpen, setIsProgrammingStoreOpen] = useState<boolean>(false);
+  const [isEducationalPlatformsOpen, setIsEducationalPlatformsOpen] = useState<boolean>(false);
+  const [isWebsiteTemplatesOpen, setIsWebsiteTemplatesOpen] = useState<boolean>(false);
+  const [activeSolutionCatalog, setActiveSolutionCatalog] = useState<SolutionCatalogType | null>(null);
   const [selectedServiceForDetails, setSelectedServiceForDetails] = useState<ServiceItem | null>(null);
   const [isOrderModalOpen, setIsOrderModalOpen] = useState<boolean>(false);
   const [isDownloadModalOpen, setIsDownloadModalOpen] = useState<boolean>(false);
@@ -91,11 +104,98 @@ export default function App() {
 
   const [orderModalServiceTitle, setOrderModalServiceTitle] = useState<string>('');
   const [selectedArticleId, setSelectedArticleId] = useState<string | null>(null);
+
+  // Unified Store + Service Cart & Global Search State
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(CART_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
+  const [cartToastTitle, setCartToastTitle] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // ignore
+    }
+  }, [cart]);
+
+  const totalCartItems = useMemo(
+    () => cart.reduce((sum, item) => sum + item.quantity, 0),
+    [cart]
+  );
+
+  const showCartToast = (title: string) => {
+    setCartToastTitle(title);
+    setTimeout(() => {
+      setCartToastTitle((prev) => (prev === title ? null : prev));
+    }, 3200);
+  };
+
+  const handleAddProductToCart = (product: StoreProduct) => {
+    setCart((prev) => {
+      const existing = prev.find((i) => i.product.id === product.id);
+      if (existing) {
+        return prev.map((i) =>
+          i.product.id === product.id ? { ...i, quantity: i.quantity + 1 } : i
+        );
+      }
+      return [...prev, { product, quantity: 1 }];
+    });
+    showCartToast(lang === 'ar' ? product.title : product.titleEn);
+  };
+
+  const handleAddServiceToCart = (service: ServiceItem) => {
+    const asCartProduct: StoreProduct = {
+      id: `srv-${service.id}`,
+      title: service.title,
+      titleEn: service.title,
+      category: 'all',
+      categoryName: service.categoryName,
+      categoryNameEn: service.categoryName,
+      description: service.shortDesc,
+      descriptionEn: service.shortDesc,
+      priceYer: 0,
+      priceUsd: 0,
+      soldCount: service.badge || service.categoryName,
+      soldCountEn: service.badge || service.categoryName,
+      itemType: 'service',
+      priceLabelAr: 'التسعير حسب الفحص والاتفاق',
+      priceLabelEn: 'Custom Quote Upon Review'
+    };
+    handleAddProductToCart(asCartProduct);
+  };
+
+  const handleUpdateCartQty = (productId: string, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((item) =>
+          item.product.id === productId
+            ? { ...item, quantity: item.quantity + delta }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
+  const handleRemoveCartItem = (productId: string) => {
+    setCart((prev) => prev.filter((item) => item.product.id !== productId));
+  };
   
-  // Dynamic Services, Articles, and Categories loaded with localStorage persistence
+  // Dynamic Services, Articles, APKs, and Categories loaded with localStorage persistence
   const allServices = useMemo(() => {
     return getStoredServices(lang);
   }, [lang, dataVersion]);
+
+  const allApks = useMemo(() => {
+    return getStoredApks();
+  }, [dataVersion]);
 
   const allArticles = useMemo(() => {
     return lang === 'ar' ? getStoredArticles() : ARTICLES_DATA_EN;
@@ -186,6 +286,9 @@ export default function App() {
         categoriesList={categoriesList}
         appName={settings.appName}
         appSlogan={settings.appSlogan}
+        onOpenSearch={() => setIsSearchOpen(true)}
+        onOpenCart={() => setIsCartOpen(true)}
+        cartCount={totalCartItems}
       />
 
       {/* Main Content Area */}
@@ -202,9 +305,16 @@ export default function App() {
         <ApkStoreSection 
           lang={lang}
           phone={PHONE_NUMBER}
+          cart={cart}
+          onAddToCart={handleAddProductToCart}
+          onOpenCart={() => setIsCartOpen(true)}
+          onOpenSearch={() => setIsSearchOpen(true)}
           onOpenPinModal={() => setIsPinModalOpen(true)}
           onOpenOrderModal={handleOpenOrderModal}
           onOpenProgrammingStore={() => openProgrammingStore('all')}
+          onOpenEducationalPlatforms={() => setIsEducationalPlatformsOpen(true)}
+          onOpenWebsiteTemplates={() => setIsWebsiteTemplatesOpen(true)}
+          onOpenSolutionCatalog={(type) => setActiveSolutionCatalog(type)}
           isAppUnlocked={isAppUnlocked}
         />
 
@@ -294,6 +404,43 @@ export default function App() {
         onSearchChange={setSearchQuery}
         onViewDetails={(s) => setSelectedServiceForDetails(s)}
         onOrderService={(serviceTitle) => handleOpenOrderModal(serviceTitle)}
+        onAddToCart={handleAddServiceToCart}
+        onOpenCart={() => setIsCartOpen(true)}
+        cartCount={totalCartItems}
+      />
+
+      {/* Educational Platforms & Ready Templates Showcase Modal */}
+      <EducationalPlatformsModal
+        isOpen={isEducationalPlatformsOpen}
+        onClose={() => setIsEducationalPlatformsOpen(false)}
+        lang={lang}
+        phone={PHONE_NUMBER}
+        onOrderTemplate={(serviceTitle) => handleOpenOrderModal(serviceTitle)}
+        onAddTemplateToCart={handleAddProductToCart}
+        onJumpToEduApks={() => {
+          window.dispatchEvent(new CustomEvent('raqeeb:jump_edu_apks'));
+        }}
+      />
+
+      {/* Ready Website Templates Modal */}
+      <WebsiteTemplatesModal
+        isOpen={isWebsiteTemplatesOpen}
+        onClose={() => setIsWebsiteTemplatesOpen(false)}
+        lang={lang}
+        phone={PHONE_NUMBER}
+        onOrderTemplate={(serviceTitle) => handleOpenOrderModal(serviceTitle)}
+        onAddTemplateToCart={handleAddProductToCart}
+      />
+
+      {/* Ready E-Commerce, ERP & Marketing Templates Modal */}
+      <SolutionTemplatesModal
+        isOpen={activeSolutionCatalog !== null}
+        catalogType={activeSolutionCatalog}
+        onClose={() => setActiveSolutionCatalog(null)}
+        lang={lang}
+        phone={PHONE_NUMBER}
+        onOrderTemplate={(serviceTitle) => handleOpenOrderModal(serviceTitle)}
+        onAddTemplateToCart={handleAddProductToCart}
       />
 
       {/* Service Details & Step-by-step Modal */}
@@ -302,8 +449,70 @@ export default function App() {
         onClose={() => setSelectedServiceForDetails(null)}
         phone={PHONE_NUMBER}
         onOpenOrderModal={handleOpenOrderModal}
+        onAddToCart={handleAddServiceToCart}
         lang={lang}
       />
+
+      {/* Global Search Modal */}
+      <GlobalSearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        lang={lang}
+        services={allServices}
+        apks={allApks}
+        articles={allArticles}
+        cartCount={totalCartItems}
+        onAddProductToCart={handleAddProductToCart}
+        onAddServiceToCart={handleAddServiceToCart}
+        onOrderService={handleOpenOrderModal}
+        onViewServiceDetails={(s) => setSelectedServiceForDetails(s)}
+        onOpenSolutionCatalog={(type) => setActiveSolutionCatalog(type)}
+        onOpenWebsiteTemplates={() => setIsWebsiteTemplatesOpen(true)}
+        onOpenEducationalPlatforms={() => setIsEducationalPlatformsOpen(true)}
+        onSelectArticle={handleSelectArticleFromNav}
+        onOpenCart={() => setIsCartOpen(true)}
+      />
+
+      {/* Unified Shopping Cart & Services Checkout Drawer */}
+      <StoreCartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        cart={cart}
+        onUpdateQty={handleUpdateCartQty}
+        onRemoveItem={handleRemoveCartItem}
+        onClearCart={() => setCart([])}
+        lang={lang}
+        phone={PHONE_NUMBER}
+      />
+
+      {/* Quick Cart Add Confirmation Toast with Direct "Continue Purchase" Button */}
+      {cartToastTitle && (
+        <div
+          className="fixed bottom-20 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-[95] flex justify-center sm:justify-end pointer-events-none"
+          dir={lang === 'ar' ? 'rtl' : 'ltr'}
+        >
+          <div className="pointer-events-auto flex items-center gap-3 bg-[#0A2351] text-white border border-blue-400/40 rounded-2xl px-4 py-3 shadow-2xl max-w-md w-full sm:w-auto animate-in slide-in-from-bottom-3 duration-200">
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="text-xs font-black truncate">{cartToastTitle}</div>
+              <div className="text-[11px] text-blue-200">
+                {lang === 'ar' ? 'أُضيف إلى السلة بنجاح' : 'Added to your cart'}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setCartToastTitle(null);
+                setIsCartOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black shrink-0 transition cursor-pointer"
+            >
+              <ShoppingCart className="w-3.5 h-3.5" />
+              <span>{lang === 'ar' ? 'متابعة الشراء' : 'Checkout'}</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Interactive Request & WhatsApp Order Modal */}
       <RequestServiceModal

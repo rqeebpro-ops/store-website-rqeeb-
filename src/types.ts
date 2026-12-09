@@ -112,6 +112,9 @@ export interface StoreProduct {
   imageSrc?: string;
   artworkKey?: 'school_kit' | 'usb_backpack' | 'rqeeb_hoodie';
   linkedApkId?: string;
+  itemType?: 'product' | 'service' | 'template';
+  priceLabelAr?: string;
+  priceLabelEn?: string;
 }
 
 export interface CartItem {

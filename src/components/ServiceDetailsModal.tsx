@@ -7,7 +7,9 @@ import {
   AlertCircle, 
   Phone, 
   MessageSquare, 
-  Send 
+  Send,
+  ShoppingCart,
+  Check
 } from 'lucide-react';
 import { ServiceItem, Language } from '../types';
 
@@ -16,6 +18,7 @@ interface ServiceDetailsModalProps {
   onClose: () => void;
   phone: string;
   onOpenOrderModal: (serviceTitle: string) => void;
+  onAddToCart?: (service: ServiceItem) => void;
   lang: Language;
 }
 
@@ -24,8 +27,10 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
   onClose,
   phone,
   onOpenOrderModal,
+  onAddToCart,
   lang
 }) => {
+  const [justAdded, setJustAdded] = React.useState(false);
   if (!service) return null;
 
   const isAr = lang === 'ar';
@@ -168,6 +173,25 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5">
+            {onAddToCart && (
+              <button
+                type="button"
+                onClick={() => {
+                  onAddToCart(service);
+                  setJustAdded(true);
+                  setTimeout(() => setJustAdded(false), 1200);
+                }}
+                className={`flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl text-xs font-bold transition cursor-pointer min-h-[44px] ${
+                  justAdded
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-[#4F46E5] hover:bg-[#4338CA] text-white'
+                }`}
+              >
+                {justAdded ? <Check className="w-4 h-4" /> : <ShoppingCart className="w-4 h-4" />}
+                <span>{justAdded ? (isAr ? 'تمت الإضافة للسلة' : 'Added to Cart') : (isAr ? 'إضافة للسلة' : 'Add to Cart')}</span>
+              </button>
+            )}
+
             <button
               onClick={() => {
                 onClose();

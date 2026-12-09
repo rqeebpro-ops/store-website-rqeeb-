@@ -6,7 +6,8 @@ import {
   SearchX,
   Send,
   ShieldCheck,
-  MessageSquare
+  MessageSquare,
+  ShoppingCart
 } from 'lucide-react';
 import {
   ServiceCategory,
@@ -31,6 +32,9 @@ interface ProgrammingStoreModalProps {
   onSearchChange: (q: string) => void;
   onViewDetails: (service: ServiceItem) => void;
   onOrderService: (serviceTitle?: string) => void;
+  onAddToCart?: (service: ServiceItem) => void;
+  onOpenCart?: () => void;
+  cartCount?: number;
 }
 
 export const ProgrammingStoreModal: React.FC<ProgrammingStoreModalProps> = ({
@@ -45,7 +49,10 @@ export const ProgrammingStoreModal: React.FC<ProgrammingStoreModalProps> = ({
   searchQuery,
   onSearchChange,
   onViewDetails,
-  onOrderService
+  onOrderService,
+  onAddToCart,
+  onOpenCart,
+  cartCount = 0
 }) => {
   if (!isOpen) return null;
 
@@ -108,6 +115,23 @@ export const ProgrammingStoreModal: React.FC<ProgrammingStoreModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {onOpenCart && (
+              <button
+                type="button"
+                onClick={onOpenCart}
+                className="relative inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/20 transition cursor-pointer whitespace-nowrap"
+                title={isAr ? 'فتح سلة المشتريات والخدمات' : 'Open Cart'}
+              >
+                <ShoppingCart className="w-4 h-4 text-amber-300" />
+                <span className="hidden sm:inline">{isAr ? 'السلة' : 'Cart'}</span>
+                {cartCount > 0 && (
+                  <span className="min-w-5 h-5 px-1 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-black inline-flex items-center justify-center tabular-nums">
+                    {cartCount}
+                  </span>
+                )}
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => onOrderService()}
@@ -204,6 +228,7 @@ export const ProgrammingStoreModal: React.FC<ProgrammingStoreModalProps> = ({
                   service={service}
                   onViewDetails={(s) => onViewDetails(s)}
                   onOrderNow={(s) => onOrderService(s.title)}
+                  onAddToCart={onAddToCart}
                   lang={lang}
                 />
               ))}

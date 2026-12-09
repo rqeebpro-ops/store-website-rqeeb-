@@ -29,27 +29,40 @@ import { ApkItem, Language, ProductCategory, StoreProduct, CartItem } from '../t
 import { getStoredApks, incrementApkDownloads } from '../utils/adminStorage';
 import { STORE_PRODUCTS_DATA, STORE_PRODUCT_CATEGORIES } from '../data/storeProductsData';
 import { StoreHeroShowcase } from './StoreHeroShowcase';
-import { StoreCartDrawer } from './StoreCartDrawer';
 import { ProductCustomArtwork, ApkIconRenderer } from './ProductCustomArtwork';
+import { SolutionCatalogType } from '../data/solutionTemplatesData';
 
 interface ApkStoreSectionProps {
   lang: Language;
   phone?: string;
+  cart: CartItem[];
+  onAddToCart: (product: StoreProduct) => void;
+  onOpenCart: () => void;
+  onOpenSearch?: () => void;
   onOpenPinModal?: () => void;
   onOpenOrderModal?: (serviceTitle?: string) => void;
   onOpenProgrammingStore?: () => void;
+  onOpenEducationalPlatforms?: () => void;
+  onOpenWebsiteTemplates?: () => void;
+  onOpenSolutionCatalog?: (type: SolutionCatalogType) => void;
   isAppUnlocked?: boolean;
 }
 
-const CART_STORAGE_KEY = 'raqeeb_store_cart_v1';
 const DOWNLOADED_APKS_KEY = 'raqeeb_downloaded_apks_v1';
 
 export const ApkStoreSection: React.FC<ApkStoreSectionProps> = ({
   lang,
   phone = '785502919',
+  cart,
+  onAddToCart,
+  onOpenCart,
+  onOpenSearch,
   onOpenPinModal,
   onOpenOrderModal,
   onOpenProgrammingStore,
+  onOpenEducationalPlatforms,
+  onOpenWebsiteTemplates,
+  onOpenSolutionCatalog,
   isAppUnlocked = false
 }) => {
   const isAr = lang === 'ar';
@@ -72,15 +85,6 @@ export const ApkStoreSection: React.FC<ApkStoreSectionProps> = ({
   // Physical Store & Search State
   const [activeProductCategory, setActiveProductCategory] = useState<ProductCategory>('all');
   const [storeSearch, setStoreSearch] = useState('');
-  const [cart, setCart] = useState<CartItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(CART_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [isCartOpen, setIsCartOpen] = useState(false);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
 
   const loadApks = () => {
@@ -90,17 +94,17 @@ export const ApkStoreSection: React.FC<ApkStoreSectionProps> = ({
   useEffect(() => {
     loadApks();
     const handleStorageChange = () => loadApks();
+    const handleJumpEduApks = () => {
+      setActiveApkFilter('apps');
+      scrollToElement('store-apk-grid');
+    };
     window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
+    window.addEventListener('raqeeb:jump_edu_apks', handleJumpEduApks);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('raqeeb:jump_edu_apks', handleJumpEduApks);
+    };
   }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-    } catch {
-      // ignore
-    }
-  }, [cart]);
 
   const handleDownloadClick = (item: ApkItem) => {
     incrementApkDownloads(item.id);
@@ -123,33 +127,9 @@ export const ApkStoreSection: React.FC<ApkStoreSectionProps> = ({
   };
 
   const handleAddToCart = (product: StoreProduct) => {
-    setCart((prev) => {
-      const existing = prev.find((i) => i.product.id === product.id);
-      if (existing) {
-        return prev.map((i) =>
-          i.product.id === product.id ? { ...i, quantity: i.quantity + 1 } : i
-        );
-      }
-      return [...prev, { product, quantity: 1 }];
-    });
+    onAddToCart(product);
     setJustAddedId(product.id);
     setTimeout(() => setJustAddedId(null), 1200);
-  };
-
-  const handleUpdateQty = (productId: string, delta: number) => {
-    setCart((prev) =>
-      prev
-        .map((item) =>
-          item.product.id === productId
-            ? { ...item, quantity: item.quantity + delta }
-            : item
-        )
-        .filter((item) => item.quantity > 0)
-    );
-  };
-
-  const handleRemoveCartItem = (productId: string) => {
-    setCart((prev) => prev.filter((item) => item.product.id !== productId));
   };
 
   const scrollToElement = (id: string) => {
@@ -234,9 +214,12 @@ export const ApkStoreSection: React.FC<ApkStoreSectionProps> = ({
           onFilterApks={(filter) => setActiveApkFilter(filter)}
           onScrollToApks={() => scrollToElement('store-apk-grid')}
           onScrollToProducts={() => scrollToElement('store-products-header')}
-          onFocusSearch={handleFocusSearch}
+          onFocusSearch={() => (onOpenSearch ? onOpenSearch() : handleFocusSearch())}
           onSelectApk={(apk) => setSelectedApk(apk)}
           onOpenProgrammingStore={onOpenProgrammingStore}
+          onOpenEducationalPlatforms={onOpenEducationalPlatforms}
+          onOpenWebsiteTemplates={onOpenWebsiteTemplates}
+          onOpenSolutionCatalog={onOpenSolutionCatalog}
           onOrderService={(serviceTitle) =>
             onOpenOrderModal
               ? onOpenOrderModal(serviceTitle)
@@ -285,7 +268,7 @@ export const ApkStoreSection: React.FC<ApkStoreSectionProps> = ({
               {/* Shopping Cart Drawer Trigger */}
               <button
                 type="button"
-                onClick={() => setIsCartOpen(true)}
+                onClick={onOpenCart}
                 className="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer whitespace-nowrap shrink-0"
               >
                 <ShoppingCart className="w-4 h-4" />
@@ -673,18 +656,6 @@ export const ApkStoreSection: React.FC<ApkStoreSectionProps> = ({
           )}
         </div>
       </div>
-
-      {/* Shopping Cart & Electronic Wallet Drawer */}
-      <StoreCartDrawer
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        cart={cart}
-        onUpdateQty={handleUpdateQty}
-        onRemoveItem={handleRemoveCartItem}
-        onClearCart={() => setCart([])}
-        lang={lang}
-        phone={phone}
-      />
 
       {/* APK Full Details Modal */}
       {selectedApk && (

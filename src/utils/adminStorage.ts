@@ -357,7 +357,7 @@ export const DEFAULT_SETTINGS: AdminSettings = {
   appName: 'متجر رقيب برو',
   appSlogan: 'متجر التطبيقات والمنتجات وخدمات البرمجة واسترجاع البيانات والتسويق',
   whatsappGreeting: 'السلام عليكم مركز رقيب، أود الاستفسار وطلب إحدى خدمات البرمجة أو التسويق',
-  heroBadgeText: 'المركز البرمجي والتقني الأول في اليمن',
+  heroBadgeText: 'المركز التقني والتجاري الأول في اليمن',
   statsSuccessRate: '100%',
   statsOrdersCompleted: '+9,850',
   statsSupportAvailability: '24/7',
@@ -964,6 +964,13 @@ export const getStoredSettings = (): AdminSettings => {
       !merged.appName
     ) {
       merged.appName = 'متجر رقيب برو';
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(merged));
+    }
+    if (
+      !merged.heroBadgeText ||
+      merged.heroBadgeText === 'المركز البرمجي والتقني الأول في اليمن'
+    ) {
+      merged.heroBadgeText = 'المركز التقني والتجاري الأول في اليمن';
       localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(merged));
     }
     return merged;
